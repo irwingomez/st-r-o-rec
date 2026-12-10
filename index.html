@@ -14,6 +14,7 @@
     --accent: #00e5ff;
     --green: #00e676;
     --orange: #ff7a00;
+    --amber: #ffb300;
     --red: #e53935;
     --border: #2c323d;
   }
@@ -119,17 +120,34 @@
   }
   button:active { transform: scale(0.99); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .rec-controls {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
   .btn-rec {
     width: 100%;
     height: 56px;
-    font-size: 17px;
+    font-size: 16px;
     background: var(--red);
     border: none;
-    margin-top: 12px;
   }
   .btn-rec.recording {
     background: #b71c1c;
     box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.35);
+  }
+  .btn-pause {
+    width: 100%;
+    height: 56px;
+    font-size: 14px;
+    background: #374151;
+    border: 1px solid var(--border);
+  }
+  .btn-pause.paused {
+    background: #b26a00;
+    border-color: var(--amber);
+    color: #fff;
   }
   .grid-2 {
     display: grid;
@@ -219,7 +237,10 @@
     </div>
     <input type="range" id="gainSlider" min="0" max="18" step="1" value="0">
 
-    <button id="btnRec" class="btn-rec">● ENREGISTRER</button>
+    <div class="rec-controls">
+      <button id="btnRec" class="btn-rec">● ENREGISTRER</button>
+      <button id="btnPause" class="btn-pause" disabled>⏸ PAUSE</button>
+    </div>
   </div>
 
   <div class="card">
@@ -242,7 +263,7 @@
     </div>
 
     <div class="hint">
-      Glisse les bornes orange <b>IN / OUT</b> sur la forme d'onde pour choisir le passage, ou touche ailleurs pour placer la tête de lecture.
+      Pendant une prise, appuie sur <b>PAUSE</b> pour suspendre puis <b>REPRENDRE</b> pour continuer la même prise, ou <b>STOP</b> pour la valider.
     </div>
   </div>
 
@@ -263,6 +284,7 @@
   let sourceNode = null;
   let processorNode = null;
   let isRecording = false;
+  let isPaused = false;
 
   let recChunksL = [];
   let recChunksR = [];
@@ -286,6 +308,7 @@
 
   const $ = id => document.getElementById(id);
   const btnRec = $('btnRec');
+  const btnPause = $('btnPause');
   const statusText = $('statusText');
   const vuL = $('vuL');
   const vuR = $('vuR');
@@ -317,6 +340,15 @@
   function formatDb(v) {
     const db = linearToDb(v);
     return db <= -60 ? '-∞ dB' : `${db.toFixed(1)} dB`;
+  }
+
+  function resetMeters() {
+    vuL.style.width = '0%';
+    vuR.style.width = '0%';
+    peakLText.textContent = '-∞ dB';
+    peakRText.textContent = '-∞ dB';
+    grBar.style.width = '0%';
+    grText.textContent = '0.0 dB';
   }
 
   function computePeaks(left, right, bars = 360) {
@@ -443,12 +475,13 @@
     recPeaks = [];
     envelopePeak = 0;
     isRecording = true;
+    isPaused = false;
 
     const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.1));
     const thresholdLin = dbToLinear(-1.5);
 
     processorNode.onaudioprocess = event => {
-      if (!isRecording) return;
+      if (!isRecording || isPaused) return;
       const inL = event.inputBuffer.getChannelData(0);
       const inR = event.inputBuffer.numberOfChannels > 1 ? event.inputBuffer.getChannelData(1) : inL;
       const gainLin = dbToLinear(Number(gainSlider.value));
@@ -517,7 +550,33 @@
 
     btnRec.textContent = '■ STOP';
     btnRec.classList.add('recording');
+    btnPause.disabled = false;
+    btnPause.textContent = '⏸ PAUSE';
+    btnPause.classList.remove('paused');
     statusText.textContent = `Enregistrement (${audioCtx.sampleRate} Hz)...`;
+  }
+
+  async function togglePause() {
+    if (!isRecording) return;
+    if (!isPaused) {
+      isPaused = true;
+      if (audioCtx && audioCtx.state === 'running') {
+        await audioCtx.suspend().catch(() => {});
+      }
+      resetMeters();
+      btnPause.textContent = '▶ REPRENDRE';
+      btnPause.classList.add('paused');
+      statusText.textContent = 'En pause (prise conservée)';
+    } else {
+      envelopePeak = 0;
+      if (audioCtx && audioCtx.state === 'suspended') {
+        await audioCtx.resume().catch(() => {});
+      }
+      isPaused = false;
+      btnPause.textContent = '⏸ PAUSE';
+      btnPause.classList.remove('paused');
+      statusText.textContent = `Enregistrement (${audioCtx ? audioCtx.sampleRate : SAMPLE_RATE} Hz)...`;
+    }
   }
 
   function concatFloat32(chunks) {
@@ -535,6 +594,7 @@
   async function stopRecording() {
     if (!isRecording) return;
     isRecording = false;
+    isPaused = false;
 
     if (processorNode) {
       processorNode.disconnect();
@@ -550,17 +610,17 @@
       mediaStream = null;
     }
     if (audioCtx) {
-      await audioCtx.close();
+      await audioCtx.close().catch(() => {});
       audioCtx = null;
     }
 
     btnRec.textContent = '● ENREGISTRER';
     btnRec.classList.remove('recording');
+    btnPause.disabled = true;
+    btnPause.textContent = '⏸ PAUSE';
+    btnPause.classList.remove('paused');
     statusText.textContent = 'Prêt';
-    vuL.style.width = '0%';
-    vuR.style.width = '0%';
-    grBar.style.width = '0%';
-    grText.textContent = '0.0 dB';
+    resetMeters();
 
     const left = concatFloat32(recChunksL);
     const right = concatFloat32(recChunksR);
@@ -587,6 +647,10 @@
     else stopRecording();
   });
 
+  btnPause.addEventListener('click', () => {
+    togglePause();
+  });
+
   function drawLiveWaveform() {
     const w = waveCanvas.width;
     const h = waveCanvas.height;
@@ -597,7 +661,7 @@
 
     const bars = recPeaks.slice(-260);
     if (!bars.length) return;
-    ctx2d.strokeStyle = '#00e5ff';
+    ctx2d.strokeStyle = isPaused ? '#ffb300' : '#00e5ff';
     ctx2d.lineWidth = 2;
     const step = w / Math.max(1, bars.length - 1);
     for (let i = 0; i < bars.length; i++) {
