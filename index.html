@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>StereoRec 44.1 • Pro-Q 3</title>
+<title>StereoRec 44.1 • Multi-Track, MIDI & Pro-Q 3</title>
 <style>
   :root {
     --bg: #0c0e12;
@@ -16,6 +16,7 @@
     --green: #00e676;
     --orange: #ff7a00;
     --amber: #ffb300;
+    --purple: #b388ff;
     --red: #e53935;
     --border: #282e3a;
   }
@@ -76,8 +77,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 9px;
+    gap: 8px;
+    margin-top: 8px;
     flex-wrap: wrap;
   }
   label.toggle {
@@ -110,7 +111,7 @@
   button {
     border: none;
     border-radius: 10px;
-    padding: 11px 12px;
+    padding: 10px 12px;
     font-size: 13px;
     font-weight: 700;
     color: #fff;
@@ -128,8 +129,8 @@
   }
   .btn-rec {
     width: 100%;
-    height: 52px;
-    font-size: 16px;
+    height: 50px;
+    font-size: 15px;
     background: var(--red);
     border: none;
   }
@@ -139,8 +140,8 @@
   }
   .btn-pause {
     width: 100%;
-    height: 52px;
-    font-size: 14px;
+    height: 50px;
+    font-size: 13px;
     background: #374151;
     border: 1px solid var(--border);
   }
@@ -157,6 +158,7 @@
   .btn-cut { background: #d85a00; border: none; }
   .btn-wav { background: #1e5eff; border: none; }
   .btn-mp3 { background: #00967c; border: none; }
+  .btn-midi { background: #5e35b1; border: none; }
   canvas {
     width: 100%;
     display: block;
@@ -169,7 +171,7 @@
     height: 220px;
     cursor: crosshair;
   }
-  #waveCanvas { height: 120px; }
+  #waveCanvas { height: 118px; }
   .zoom-bar {
     display: flex;
     align-items: center;
@@ -226,6 +228,87 @@
     border-radius: 8px;
     padding: 5px 8px;
   }
+  .dir-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(0, 229, 255, 0.09);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+  .tracks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .track-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .track-card.armed {
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px rgba(229, 57, 53, 0.35);
+  }
+  .track-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .track-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .track-btns {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .arm-btn.is-armed {
+    background: var(--red);
+    border-color: #ff6b6b;
+  }
+  .mute-btn.is-muted {
+    background: #6b4c11;
+    border-color: var(--amber);
+    color: #ffd54f;
+  }
+  .track-mix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .midi-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .midi-notes {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #d8c7ff;
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    max-height: 86px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
   .meta-line {
     display: flex;
     justify-content: space-between;
@@ -241,47 +324,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .takes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .take-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-  .take-title {
-    font-weight: 600;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .take-actions { display: flex; gap: 6px; flex-shrink: 0; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 6px; }
 
-  /* --- POP-UP EQ PAYSAGE --- */
+  /* Pop-up EQ Paysage */
   .eq-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(5, 7, 10, 0.92);
+    background: rgba(5, 7, 10, 0.93);
     z-index: 999;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 8px;
   }
-  .eq-modal-backdrop.open {
-    display: flex;
-  }
+  .eq-modal-backdrop.open { display: flex; }
   .eq-modal-sheet {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -302,20 +358,20 @@
     gap: 8px;
     flex-wrap: wrap;
   }
-  #eqModalCanvas {
-    width: 100%;
-    height: 310px;
-    cursor: crosshair;
-  }
 </style>
 </head>
 <body>
 
-  <!-- 1. ENREGISTREMENT BRUT -->
+  <!-- 1. ENREGISTREMENT & DOSSIER STÉRÉO REC -->
   <div class="card">
     <div class="header">
       <span class="badge">STÉRÉO REC • 44 100 Hz</span>
       <span class="status" id="statusText">Prêt</span>
+    </div>
+
+    <div class="controls-row" style="margin-top:0; margin-bottom:6px;">
+      <span id="folderStatusLabel" class="dir-pill">Dossier cible : STÉRÉO REC</span>
+      <button id="btnPickFolder" class="mini-btn" style="background:#1b395e; border-color:#2d5c96;">📁 Lier STÉRÉO REC</button>
     </div>
 
     <div class="vu-label"><span>Entrée Gauche (L)</span><span id="peakLText">-∞ dB</span></div>
@@ -336,7 +392,22 @@
     </div>
   </div>
 
-  <!-- 2. EQ PRO-Q 3 + POP-UP PAYSAGE + SORTIE AUTO (-0.1 dB / 3 dB GR) -->
+  <!-- 2. MULTIPISTE (OVERDUB / MIXAGE DES PISTES) -->
+  <div class="card">
+    <div class="header" style="margin-bottom:4px;">
+      <span class="badge">MULTIPISTE • PISTES AUDIO</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="btnAddTrack" class="mini-btn" style="background:#1b4d3e; border-color:#2b7a62;">+ Ajouter piste</button>
+        <button id="btnBounceMix" class="mini-btn" style="background:#243b6b; border-color:#3a5ea8;">Mix → Piste</button>
+      </div>
+    </div>
+    <div class="hint">
+      Arme une piste (<b>REC</b>) pour enregistrer dessus en entendant les autres pistes (overdub stéréo). Règle le volume et le panoramique (L/R) de chaque piste.
+    </div>
+    <div class="tracks-list" id="tracksList"></div>
+  </div>
+
+  <!-- 3. EQ PRO-Q 3 + POP-UP PAYSAGE + SORTIE AUTO (-0.1 dB / 3 dB GR) -->
   <div class="card">
     <div class="header" style="margin-bottom:6px;">
       <span class="badge">PRO-Q 3 • GRAPHE EQ</span>
@@ -350,7 +421,6 @@
       </div>
     </div>
 
-    <!-- Conteneur hôte du graphe EQ (déplacé dans le pop-up quand ouvert) -->
     <div id="eqMountPoint">
       <div id="eqWorkspace">
         <canvas id="eqCanvas" width="840" height="260"></canvas>
@@ -388,12 +458,12 @@
     </div>
   </div>
 
-  <!-- 3. LECTURE / ZOOM CUES / DÉCOUPE / EXPORT -->
+  <!-- 4. LECTURE / ZOOM CUES / DÉCOUPE / EXPORT -->
   <div class="card">
-    <div class="filename" id="currentFileLabel">Aucune prise chargée</div>
+    <div class="filename" id="currentFileLabel">Piste 1</div>
     <div class="meta-line">
-      <span id="selectionLabel">IN: 0.0s → OUT: 0.0s</span>
-      <span id="durationLabel">Durée: 0.0s</span>
+      <span id="selectionLabel">IN: 0.00s → OUT: 0.00s</span>
+      <span id="durationLabel">Durée: 0.00s</span>
     </div>
 
     <div class="zoom-bar">
@@ -405,12 +475,12 @@
       </div>
     </div>
 
-    <canvas id="waveCanvas" width="840" height="120"></canvas>
+    <canvas id="waveCanvas" width="840" height="118"></canvas>
     <input type="range" id="waveScrollSlider" min="0" max="1000" step="1" value="0" disabled>
 
     <div class="grid-2">
-      <button id="btnPlay" disabled>▶ Écouter sélection</button>
-      <button id="btnCut" class="btn-cut" disabled>✂ Couper (Garder)</button>
+      <button id="btnPlay" disabled>▶ Écouter multipiste</button>
+      <button id="btnCut" class="btn-cut" disabled>✂ Couper piste</button>
     </div>
 
     <div class="grid-2">
@@ -419,13 +489,26 @@
     </div>
   </div>
 
-  <!-- 4. PRISES -->
+  <!-- 5. AUDIO → MIDI -->
   <div class="card">
     <div class="header" style="margin-bottom:4px;">
-      <span class="badge">PRISES DE LA SESSION</span>
-      <span class="status" id="takesCount">0 prise</span>
+      <span class="badge" style="color:var(--purple);">AUDIO → MIDI (TRANSCRIPTION)</span>
+      <span class="status" id="midiSummary">0 note</span>
     </div>
-    <div class="takes-list" id="takesList"></div>
+    <div class="hint">
+      Analyse la hauteur des notes (fréquence fondamentale) sur la piste active (ou la sélection IN/OUT) et génère un fichier standard <b>.mid</b>. Idéal pour voix, synthé mono, basse ou mélodie.
+    </div>
+    <div class="controls-row">
+      <span style="font-size:11px; color:var(--muted);">Sensibilité / Seuil notes</span>
+      <span id="midiThreshLabel" style="font-size:12px; font-weight:700; color:var(--purple);">-36 dB</span>
+    </div>
+    <input type="range" id="midiThreshSlider" min="-55" max="-15" step="1" value="-36">
+
+    <div class="grid-2">
+      <button id="btnTranscodeMidi" class="btn-midi" disabled>🎹 Traduire en MIDI</button>
+      <button id="btnExportMidi" disabled>⬇ Exporter .MID</button>
+    </div>
+    <div class="midi-notes" id="midiNotesPreview">Aucune transcription MIDI générée.</div>
   </div>
 
   <!-- POP-UP EQ PAYSAGE -->
@@ -453,6 +536,9 @@
     '#ffd180', '#b388ff', '#84ffff', '#ccff90', '#ff9e80'
   ];
 
+  // Dossier cible côté téléphone (File System Access API si disponible)
+  let stereoRecDirHandle = null;
+
   let audioCtx = null;
   let mediaStream = null;
   let sourceNode = null;
@@ -466,15 +552,18 @@
   let recChunksR = [];
   let recPeaks = [];
 
-  let activeTake = null;
-  let takesHistory = [];
+  // Multipiste
+  let tracks = [];
+  let selectedTrackId = null;
+  let armedTrackId = null;
+  let nextTrackNum = 1;
 
-  // Cues IN / OUT et zoom horizontal sur la forme d'onde
+  // Cues IN/OUT et zoom
   let startRatio = 0.0;
   let endRatio = 1.0;
   let playheadRatio = 0.0;
   let viewStartRatio = 0.0;
-  let viewSpanRatio = 1.0; // 1.0 = vue complète, 0.1 = zoom 10x
+  let viewSpanRatio = 1.0;
 
   let isPlaying = false;
   let playSource = null;
@@ -486,6 +575,7 @@
   let rafId = null;
   let waveDragMode = null;
 
+  // EQ Pro-Q 3
   let bands = [
     { id: 1, enabled: true, type: 'peaking', freq: 90, gain: 0, q: 1.4, dynRange: -6, dynThresh: -20, color: BAND_COLORS[0] },
     { id: 2, enabled: true, type: 'peaking', freq: 450, gain: 0, q: 1.8, dynRange: -5, dynThresh: -20, color: BAND_COLORS[1] },
@@ -502,7 +592,13 @@
   let lastTapTime = 0;
   let lastTapPos = null;
 
+  // MIDI généré
+  let generatedMidiEvents = [];
+  let generatedMidiBytes = null;
+
   const $ = id => document.getElementById(id);
+  const btnPickFolder = $('btnPickFolder');
+  const folderStatusLabel = $('folderStatusLabel');
   const btnRec = $('btnRec');
   const btnPause = $('btnPause');
   const statusText = $('statusText');
@@ -515,6 +611,10 @@
   const btnResetEq = $('btnResetEq');
   const gainSlider = $('gainSlider');
   const gainLabel = $('gainLabel');
+
+  const btnAddTrack = $('btnAddTrack');
+  const btnBounceMix = $('btnBounceMix');
+  const tracksList = $('tracksList');
 
   const eqWorkspace = $('eqWorkspace');
   const eqMountPoint = $('eqMountPoint');
@@ -548,12 +648,82 @@
   const currentFileLabel = $('currentFileLabel');
   const selectionLabel = $('selectionLabel');
   const durationLabel = $('durationLabel');
-  const takesList = $('takesList');
-  const takesCount = $('takesCount');
+
+  const midiThreshSlider = $('midiThreshSlider');
+  const midiThreshLabel = $('midiThreshLabel');
+  const btnTranscodeMidi = $('btnTranscodeMidi');
+  const btnExportMidi = $('btnExportMidi');
+  const midiSummary = $('midiSummary');
+  const midiNotesPreview = $('midiNotesPreview');
 
   gainSlider.addEventListener('input', () => {
     gainLabel.textContent = `Gain entrée: +${gainSlider.value} dB`;
   });
+
+  midiThreshSlider.addEventListener('input', () => {
+    midiThreshLabel.textContent = `${midiThreshSlider.value} dB`;
+  });
+
+  // --- DOSSIER STÉRÉO REC SUR LE TÉLÉPHONE ---
+  btnPickFolder.addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) {
+      statusText.textContent = 'Sélection directe non supportée ici : utilisez Enregistrer/Partager vers STÉRÉO REC';
+      folderStatusLabel.textContent = 'Dossier : STÉRÉO REC (via partage/fichiers)';
+      return;
+    }
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      // Si l'utilisateur a choisi la racine du téléphone, on crée/ouvre le sous-dossier "STÉRÉO REC"
+      if (dirHandle.name === 'STÉRÉO REC') {
+        stereoRecDirHandle = dirHandle;
+      } else {
+        stereoRecDirHandle = await dirHandle.getDirectoryHandle('STÉRÉO REC', { create: true });
+      }
+      folderStatusLabel.textContent = 'Lié : STÉRÉO REC (écriture directe)';
+      statusText.textContent = 'Dossier STÉRÉO REC prêt';
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        statusText.textContent = 'Accès dossier refusé';
+      }
+    }
+  });
+
+  async function saveBlobToPhone(blob, filename) {
+    if (stereoRecDirHandle && stereoRecDirHandle.getFileHandle) {
+      try {
+        const perm = await stereoRecDirHandle.requestPermission({ mode: 'readwrite' }).catch(() => 'granted');
+        if (perm === 'granted') {
+          const fileHandle = await stereoRecDirHandle.getFileHandle(filename, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          statusText.textContent = `Enregistré dans STÉRÉO REC/${filename}`;
+          return;
+        }
+      } catch (_) {}
+    }
+
+    const file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: filename });
+        statusText.textContent = `Partagé (${filename}) → dossier STÉRÉO REC`;
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    statusText.textContent = `Téléchargé : ${filename}`;
+  }
 
   // --- POP-UP PAYSAGE EQ ---
   function openLandscapeModal() {
@@ -605,10 +775,180 @@
     return (0.5 - t) * 2 * MAX_DB;
   }
 
-  function getSelectedBand() {
-    return bands.find(b => b.id === selectedBandId) || bands[0] || null;
+  // --- GESTION MULTIPISTE ---
+  function createTrack(name = null, left = null, right = null) {
+    const id = 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const L = left || new Float32Array(0);
+    const R = right || new Float32Array(0);
+    const trk = {
+      id,
+      name: name || `Piste ${nextTrackNum++}`,
+      left: L,
+      right: R,
+      peaks: computePeaks(L, R, 900),
+      volume: 1.0, // 0.0 à 1.5
+      pan: 0.0,    // -1 (L) à +1 (R)
+      muted: false
+    };
+    tracks.push(trk);
+    if (!selectedTrackId) selectedTrackId = trk.id;
+    if (!armedTrackId) armedTrackId = trk.id;
+    renderTracksList();
+    setSelectedTrack(trk.id);
+    return trk;
   }
 
+  function getSelectedTrack() {
+    return tracks.find(t => t.id === selectedTrackId) || tracks[0] || null;
+  }
+
+  function setSelectedTrack(id) {
+    selectedTrackId = id;
+    const trk = getSelectedTrack();
+    currentFileLabel.textContent = trk ? trk.name : 'Aucune piste';
+    const hasAudio = Boolean(trk && trk.left.length > 0);
+    const hasAnyAudio = tracks.some(t => !t.muted && t.left.length > 0);
+    btnPlay.disabled = !hasAnyAudio;
+    btnCut.disabled = !hasAudio;
+    btnExportWav.disabled = !hasAnyAudio;
+    btnExportMp3.disabled = !hasAnyAudio;
+    btnTranscodeMidi.disabled = !hasAudio;
+    updateZoomUI();
+    updateSelectionLabels();
+    renderTracksList();
+    drawWaveform();
+  }
+
+  function renderTracksList() {
+    tracksList.innerHTML = '';
+    tracks.forEach(trk => {
+      const dur = (trk.left.length / SAMPLE_RATE).toFixed(1);
+      const isArmed = trk.id === armedTrackId;
+      const isSel = trk.id === selectedTrackId;
+      const card = document.createElement('div');
+      card.className = 'track-card' + (isArmed ? ' armed' : '');
+      card.style.outline = isSel ? '1px solid var(--accent)' : 'none';
+
+      card.innerHTML = `
+        <div class="track-top">
+          <span class="track-name" data-trk-sel="${trk.id}" style="cursor:pointer;">${trk.name} (${dur}s)</span>
+          <div class="track-btns">
+            <button class="mini-btn arm-btn ${isArmed ? 'is-armed' : ''}" data-trk-arm="${trk.id}">● REC</button>
+            <button class="mini-btn mute-btn ${trk.muted ? 'is-muted' : ''}" data-trk-mute="${trk.id}">${trk.muted ? 'Muet' : 'Actif'}</button>
+            <button class="mini-btn" data-trk-sel="${trk.id}">Éditer</button>
+            ${tracks.length > 1 ? `<button class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;" data-trk-del="${trk.id}">✕</button>` : ''}
+          </div>
+        </div>
+        <div class="track-mix">
+          <div>
+            <div style="display:flex; justify-content:space-between;"><span>Niveau</span><span>${Math.round(trk.volume * 100)}%</span></div>
+            <input type="range" min="0" max="1.5" step="0.02" value="${trk.volume}" data-trk-vol="${trk.id}">
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between;"><span>Pan</span><span>${trk.pan === 0 ? 'C' : (trk.pan < 0 ? `${Math.round(Math.abs(trk.pan)*100)}L` : `${Math.round(trk.pan*100)}R`)}</span></div>
+            <input type="range" min="-1" max="1" step="0.05" value="${trk.pan}" data-trk-pan="${trk.id}">
+          </div>
+        </div>
+      `;
+      tracksList.appendChild(card);
+    });
+  }
+
+  tracksList.addEventListener('click', e => {
+    const armId = e.target.dataset.trkArm;
+    const muteId = e.target.dataset.trkMute;
+    const selId = e.target.dataset.trkSel;
+    const delId = e.target.dataset.trkDel;
+
+    if (armId) {
+      armedTrackId = armId;
+      setSelectedTrack(armId);
+    } else if (muteId) {
+      const t = tracks.find(x => x.id === muteId);
+      if (t) {
+        t.muted = !t.muted;
+        setSelectedTrack(selectedTrackId);
+      }
+    } else if (selId) {
+      setSelectedTrack(selId);
+    } else if (delId && tracks.length > 1) {
+      tracks = tracks.filter(x => x.id !== delId);
+      if (armedTrackId === delId) armedTrackId = tracks[0].id;
+      if (selectedTrackId === delId) selectedTrackId = tracks[0].id;
+      setSelectedTrack(selectedTrackId);
+    }
+  });
+
+  tracksList.addEventListener('input', e => {
+    const volId = e.target.dataset.trkVol;
+    const panId = e.target.dataset.trkPan;
+    if (volId) {
+      const t = tracks.find(x => x.id === volId);
+      if (t) {
+        t.volume = Number(e.target.value);
+        renderTracksList();
+      }
+    } else if (panId) {
+      const t = tracks.find(x => x.id === panId);
+      if (t) {
+        t.pan = Number(e.target.value);
+        renderTracksList();
+      }
+    }
+  });
+
+  btnAddTrack.addEventListener('click', () => {
+    const trk = createTrack();
+    armedTrackId = trk.id;
+    setSelectedTrack(trk.id);
+    statusText.textContent = `${trk.name} ajoutée et armée`;
+  });
+
+  btnBounceMix.addEventListener('click', () => {
+    const mixRaw = mixTracksToStereo(0, null);
+    if (mixRaw.left.length === 0) return;
+    const prevSolo = soloBandId;
+    soloBandId = null;
+    const proc = processOutputBuffer(mixRaw.left, mixRaw.right);
+    soloBandId = prevSolo;
+    const bounced = createTrack(`Mix_${nextTrackNum - 1}`, proc.left, proc.right);
+    setSelectedTrack(bounced.id);
+    statusText.textContent = `Mix envoyé sur ${bounced.name}`;
+  });
+
+  // Mixage de toutes les pistes non muettes (avec volume et panoramique constant-power)
+  function mixTracksToStereo(startIdx = 0, endIdx = null) {
+    let maxLen = 0;
+    for (const t of tracks) {
+      if (!t.muted && t.left.length > maxLen) maxLen = t.left.length;
+    }
+    if (maxLen === 0) return { left: new Float32Array(0), right: new Float32Array(0) };
+
+    const s = Math.max(0, Math.min(maxLen - 1, startIdx));
+    const e = endIdx === null ? maxLen : Math.max(s + 1, Math.min(maxLen, endIdx));
+    const outLen = e - s;
+    const mixL = new Float32Array(outLen);
+    const mixR = new Float32Array(outLen);
+
+    for (const t of tracks) {
+      if (t.muted || t.left.length <= s) continue;
+      const angle = ((t.pan + 1) * 0.5) * (Math.PI / 2);
+      const gainL = t.volume * Math.cos(angle);
+      const gainR = t.volume * Math.sin(angle);
+      const limit = Math.min(e, t.left.length);
+
+      for (let i = s; i < limit; i++) {
+        const idx = i - s;
+        const monoOrStL = t.left[i];
+        const monoOrStR = t.right.length > i ? t.right[i] : t.left[i];
+        mixL[idx] += monoOrStL * gainL;
+        mixR[idx] += monoOrStR * gainR;
+      }
+    }
+    return { left: mixL, right: mixR };
+  }
+
+  // --- DSP EQ PRO-Q 3 + SORTIE AUTO (-0.1 dB / max 3.0 dB GR) ---
   function getQHandleOffsetPx(q, canvasWidth) {
     const t = (Math.log10(Math.max(0.2, Math.min(12, q))) - Math.log10(0.2)) / (Math.log10(12) - Math.log10(0.2));
     return (1 - t) * (canvasWidth * 0.13) + 22;
@@ -634,12 +974,8 @@
     let b0 = 1, b1 = 0, b2 = 0, a0 = 1, a1 = 0, a2 = 0;
 
     if (type === 'peaking') {
-      b0 = 1 + alpha * A;
-      b1 = -2 * cosW0;
-      b2 = 1 - alpha * A;
-      a0 = 1 + alpha / A;
-      a1 = -2 * cosW0;
-      a2 = 1 - alpha / A;
+      b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
     } else if (type === 'lowshelf') {
       const twoSqrtAAlpha = 2 * Math.sqrt(A) * alpha;
       b0 = A * ((A + 1) - (A - 1) * cosW0 + twoSqrtAAlpha);
@@ -657,33 +993,17 @@
       a1 = 2 * ((A - 1) - (A + 1) * cosW0);
       a2 = (A + 1) - (A - 1) * cosW0 - twoSqrtAAlpha;
     } else if (type === 'highpass') {
-      b0 = (1 + cosW0) / 2;
-      b1 = -(1 + cosW0);
-      b2 = (1 + cosW0) / 2;
-      a0 = 1 + alpha;
-      a1 = -2 * cosW0;
-      a2 = 1 - alpha;
+      b0 = (1 + cosW0) / 2; b1 = -(1 + cosW0); b2 = (1 + cosW0) / 2;
+      a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
     } else if (type === 'lowpass') {
-      b0 = (1 - cosW0) / 2;
-      b1 = 1 - cosW0;
-      b2 = (1 - cosW0) / 2;
-      a0 = 1 + alpha;
-      a1 = -2 * cosW0;
-      a2 = 1 - alpha;
+      b0 = (1 - cosW0) / 2; b1 = 1 - cosW0; b2 = (1 - cosW0) / 2;
+      a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
     } else if (type === 'notch') {
-      b0 = 1;
-      b1 = -2 * cosW0;
-      b2 = 1;
-      a0 = 1 + alpha;
-      a1 = -2 * cosW0;
-      a2 = 1 - alpha;
+      b0 = 1; b1 = -2 * cosW0; b2 = 1;
+      a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
     } else if (type === 'bandpass') {
-      b0 = alpha;
-      b1 = 0;
-      b2 = -alpha;
-      a0 = 1 + alpha;
-      a1 = -2 * cosW0;
-      a2 = 1 - alpha;
+      b0 = alpha; b1 = 0; b2 = -alpha;
+      a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
     }
 
     return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
@@ -750,7 +1070,6 @@
     return curve;
   }
 
-  // Traitement automatique de sortie/export : plafond -0.1 dB avec max 3.0 dB de GR (compression douce)
   function processOutputBuffer(leftSrc, rightSrc, startIdx = 0, endIdx = leftSrc.length) {
     let L = leftSrc.slice(startIdx, endIdx);
     let R = rightSrc.slice(startIdx, endIdx);
@@ -808,9 +1127,8 @@
       }
     }
 
-    // Compression légère / limitation automatique ciblant ~3 dB de GR max et plafond -0.1 dB
+    // Automatisation sortie/export : plafond -0.1 dB et réduction douce jusqu'à 3.0 dB GR
     const ceilingLin = dbToLinear(AUTO_CEILING_DB);
-    // Le seuil de déclenchement est placé 3 dB sous le plafond pour favoriser une compression douce jusqu'à ~3 dB GR
     const kneeStartLin = dbToLinear(AUTO_CEILING_DB - AUTO_MAX_GR_DB);
     const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.12));
     let env = 0;
@@ -822,11 +1140,9 @@
 
       if (env > kneeStartLin && env > 1e-7) {
         const overDb = Math.max(0, linearToDb(env) - (AUTO_CEILING_DB - AUTO_MAX_GR_DB));
-        // Ratio doux ~2.2:1 qui monte jusqu'à max 3.0 dB de réduction de gain
         const grDb = Math.min(AUTO_MAX_GR_DB, overDb * 0.55);
         let gainAfterComp = dbToLinear(-grDb);
-        const projectedLin = env * gainAfterComp;
-        if (projectedLin > ceilingLin) {
+        if (env * gainAfterComp > ceilingLin) {
           gainAfterComp = ceilingLin / env;
         }
         L[i] *= gainAfterComp;
@@ -842,6 +1158,11 @@
     }
     outGrInfo.textContent = `GR max: ${peakGrDb.toFixed(1)} dB`;
     return { left: L, right: R, peakGrDb };
+  }
+
+  // --- CONTRÔLES EQ ---
+  function getSelectedBand() {
+    return bands.find(b => b.id === selectedBandId) || bands[0] || null;
   }
 
   function syncProQBar() {
@@ -917,7 +1238,6 @@
 
   eqActiveToggle.addEventListener('change', drawEqGraph);
 
-  // --- DESSIN DU GRAPHE FABFILTER PRO-Q 3 ---
   function drawEqGraph() {
     const w = eqCanvas.width;
     const h = eqCanvas.height;
@@ -1084,9 +1404,7 @@
         if (!isCutOrNotch) {
           const dynGainTarget = Math.max(-MAX_DB, Math.min(MAX_DB, displayGain + band.dynRange));
           let dynY = gainToNorm(dynGainTarget) * h;
-          if (Math.abs(dynY - ny) < 22) {
-            dynY = Math.min(h - 14, ny + 26);
-          }
+          if (Math.abs(dynY - ny) < 22) dynY = Math.min(h - 14, ny + 26);
 
           eqCtx.strokeStyle = band.color;
           eqCtx.lineWidth = 2.5;
@@ -1336,7 +1654,7 @@
     drawEqGraph();
   }, { passive: false });
 
-  // --- ENREGISTREMENT BRUT ---
+  // --- ENREGISTREMENT MULTIPISTE (AVEC ÉCOUTE DES AUTRES PISTES) ---
   function resetInputMeters() {
     vuL.style.width = '0%';
     vuR.style.width = '0%';
@@ -1426,12 +1744,42 @@
     processorNode.connect(muteGain);
     muteGain.connect(audioCtx.destination);
 
+    // Lecture en fond des autres pistes (non armées) pour l'overdub multipiste
+    const bgMix = mixTracksToStereo(0, null);
+    if (bgMix.left.length > 0 && armedTrackId) {
+      // Exclure la piste armée du fond d'accompagnement pour éviter un doublon
+      const armedTrk = tracks.find(t => t.id === armedTrackId);
+      const bgL = new Float32Array(bgMix.left.length);
+      const bgR = new Float32Array(bgMix.right.length);
+      for (let i = 0; i < bgMix.left.length; i++) {
+        bgL[i] = bgMix.left[i];
+        bgR[i] = bgMix.right[i];
+      }
+      if (armedTrk && !armedTrk.muted && armedTrk.left.length > 0) {
+        const angle = ((armedTrk.pan + 1) * 0.5) * (Math.PI / 2);
+        const gL = armedTrk.volume * Math.cos(angle);
+        const gR = armedTrk.volume * Math.sin(angle);
+        for (let i = 0; i < armedTrk.left.length && i < bgL.length; i++) {
+          bgL[i] -= armedTrk.left[i] * gL;
+          bgR[i] -= (armedTrk.right.length > i ? armedTrk.right[i] : armedTrk.left[i]) * gR;
+        }
+      }
+      const bgBuf = audioCtx.createBuffer(2, bgL.length, SAMPLE_RATE);
+      bgBuf.getChannelData(0).set(bgL);
+      bgBuf.getChannelData(1).set(bgR);
+      const bgSrc = audioCtx.createBufferSource();
+      bgSrc.buffer = bgBuf;
+      bgSrc.connect(audioCtx.destination);
+      bgSrc.start(0);
+    }
+
     btnRec.textContent = '■ STOP';
     btnRec.classList.add('recording');
     btnPause.disabled = false;
     btnPause.textContent = '⏸ PAUSE';
     btnPause.classList.remove('paused');
-    statusText.textContent = `Enregistrement (${audioCtx.sampleRate} Hz)...`;
+    const armName = (tracks.find(t => t.id === armedTrackId) || {}).name || 'Piste';
+    statusText.textContent = `REC sur ${armName}...`;
   }
 
   async function togglePause() {
@@ -1444,7 +1792,7 @@
       resetInputMeters();
       btnPause.textContent = '▶ REPRENDRE';
       btnPause.classList.add('paused');
-      statusText.textContent = 'En pause (prise conservée)';
+      statusText.textContent = 'En pause';
       drawLiveWaveform();
     } else {
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -1453,7 +1801,7 @@
       isPaused = false;
       btnPause.textContent = '⏸ PAUSE';
       btnPause.classList.remove('paused');
-      statusText.textContent = `Enregistrement (${audioCtx ? audioCtx.sampleRate : SAMPLE_RATE} Hz)...`;
+      statusText.textContent = 'Enregistrement...';
     }
   }
 
@@ -1511,17 +1859,19 @@
 
     if (left.length === 0) return;
 
+    let targetTrk = tracks.find(t => t.id === armedTrackId);
+    if (!targetTrk) targetTrk = createTrack();
+
+    targetTrk.left = left;
+    targetTrk.right = right;
+    targetTrk.peaks = computePeaks(left, right, 900);
+
     const now = new Date();
     const stamp = now.toISOString().replace(/[-:T]/g, '').slice(0, 14);
-    const take = {
-      name: `REC_${stamp}`,
-      left,
-      right,
-      peaks: computePeaks(left, right, 900)
-    };
-    takesHistory.unshift(take);
-    renderTakesList();
-    setActiveTake(take);
+    const rawWav = encodeWavBlob(left, right);
+    await saveBlobToPhone(rawWav, `${targetTrk.name}_${stamp}.wav`);
+
+    setSelectedTrack(targetTrk.id);
   }
 
   btnRec.addEventListener('click', () => {
@@ -1554,8 +1904,17 @@
     return out;
   }
 
+  function getMaxAudioSeconds() {
+    let maxLen = 0;
+    for (const t of tracks) {
+      if (t.left.length > maxLen) maxLen = t.left.length;
+    }
+    return maxLen / SAMPLE_RATE;
+  }
+
   function updateZoomUI() {
-    const hasAudio = Boolean(activeTake && activeTake.left.length > 0);
+    const trk = getSelectedTrack();
+    const hasAudio = Boolean(trk && trk.left.length > 0);
     btnZoomIn.disabled = !hasAudio || viewSpanRatio <= 0.025;
     btnZoomOut.disabled = !hasAudio || viewSpanRatio >= 0.999;
     btnZoomReset.disabled = !hasAudio || viewSpanRatio >= 0.999;
@@ -1612,73 +1971,18 @@
     }
     playAnalyser = null;
     playSpectrum = null;
-    btnPlay.textContent = '▶ Écouter sélection';
+    btnPlay.textContent = '▶ Écouter multipiste';
     drawWaveform();
     drawEqGraph();
   }
 
   function updateSelectionLabels() {
-    if (!activeTake) {
-      selectionLabel.textContent = 'IN: 0.0s → OUT: 0.0s';
-      durationLabel.textContent = 'Durée: 0.0s';
-      return;
-    }
-    const dur = activeTake.left.length / SAMPLE_RATE;
+    const dur = getMaxAudioSeconds();
     const inSec = dur * startRatio;
     const outSec = dur * endRatio;
     selectionLabel.textContent = `IN: ${inSec.toFixed(2)}s → OUT: ${outSec.toFixed(2)}s`;
     durationLabel.textContent = `Durée: ${dur.toFixed(2)}s`;
   }
-
-  function setActiveTake(take) {
-    stopPlayback();
-    activeTake = take;
-    startRatio = 0.0;
-    endRatio = 1.0;
-    playheadRatio = 0.0;
-    viewStartRatio = 0.0;
-    viewSpanRatio = 1.0;
-    currentFileLabel.textContent = take ? take.name : 'Aucune prise chargée';
-    const hasAudio = Boolean(take && take.left.length > 0);
-    btnPlay.disabled = !hasAudio;
-    btnCut.disabled = !hasAudio;
-    btnExportWav.disabled = !hasAudio;
-    btnExportMp3.disabled = !hasAudio;
-    updateZoomUI();
-    updateSelectionLabels();
-    drawWaveform();
-  }
-
-  function renderTakesList() {
-    takesCount.textContent = `${takesHistory.length} prise${takesHistory.length > 1 ? 's' : ''}`;
-    takesList.innerHTML = '';
-    takesHistory.forEach((t, idx) => {
-      const dur = (t.left.length / SAMPLE_RATE).toFixed(1);
-      const row = document.createElement('div');
-      row.className = 'take-item';
-      row.innerHTML = `
-        <div class="take-title">${t.name} (${dur}s)</div>
-        <div class="take-actions">
-          <button class="mini-btn" data-act="load" data-idx="${idx}">Charger</button>
-          <button class="mini-btn" data-act="wav" data-idx="${idx}">WAV</button>
-          <button class="mini-btn" data-act="mp3" data-idx="${idx}">MP3</button>
-        </div>
-      `;
-      takesList.appendChild(row);
-    });
-  }
-
-  takesList.addEventListener('click', e => {
-    const btn = e.target.closest('button[data-act]');
-    if (!btn) return;
-    const idx = Number(btn.dataset.idx);
-    const take = takesHistory[idx];
-    if (!take) return;
-    const act = btn.dataset.act;
-    if (act === 'load') setActiveTake(take);
-    else if (act === 'wav') exportWav(take);
-    else if (act === 'mp3') exportMp3(take);
-  });
 
   function ratioToViewX(r, w) {
     return ((r - viewStartRatio) / Math.max(0.0001, viewSpanRatio)) * w;
@@ -1723,7 +2027,8 @@
     ctx2d.fillStyle = '#080a0e';
     ctx2d.fillRect(0, 0, w, h);
 
-    if (!activeTake || !activeTake.peaks.length) return;
+    const trk = getSelectedTrack();
+    if (!trk || !trk.peaks.length) return;
 
     const startX = ratioToViewX(startRatio, w);
     const endX = ratioToViewX(endRatio, w);
@@ -1731,7 +2036,7 @@
     ctx2d.fillStyle = 'rgba(0, 230, 118, 0.14)';
     ctx2d.fillRect(startX, 0, Math.max(0, endX - startX), h);
 
-    const peaks = activeTake.peaks;
+    const peaks = trk.peaks;
     const count = peaks.length;
     const iStart = Math.max(0, Math.floor(viewStartRatio * count));
     const iEnd = Math.min(count - 1, Math.ceil((viewStartRatio + viewSpanRatio) * count));
@@ -1748,7 +2053,6 @@
       ctx2d.stroke();
     }
 
-    // Cues IN / OUT
     ctx2d.strokeStyle = '#ff7a00';
     ctx2d.lineWidth = 3;
     ctx2d.beginPath();
@@ -1765,7 +2069,6 @@
     ctx2d.textAlign = 'right';
     ctx2d.fillText('OUT', Math.max(24, Math.min(w - 4, endX - 4)), 14);
 
-    // Tête de lecture
     const playX = ratioToViewX(playheadRatio, w);
     ctx2d.strokeStyle = '#ffffff';
     ctx2d.lineWidth = 2;
@@ -1782,7 +2085,8 @@
   }
 
   waveCanvas.addEventListener('pointerdown', e => {
-    if (!activeTake || isRecording) return;
+    const trk = getSelectedTrack();
+    if (!trk || !trk.left.length || isRecording) return;
     waveCanvas.setPointerCapture(e.pointerId);
     const rect = waveCanvas.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * waveCanvas.width;
@@ -1803,7 +2107,7 @@
   });
 
   waveCanvas.addEventListener('pointermove', e => {
-    if (!waveDragMode || !activeTake) return;
+    if (!waveDragMode) return;
     const ratio = getWaveRatioFromClientX(e.clientX);
     if (waveDragMode === 'START') {
       startRatio = Math.min(ratio, endRatio - 0.002);
@@ -1822,13 +2126,15 @@
   waveCanvas.addEventListener('pointercancel', () => { waveDragMode = null; });
 
   btnPlay.addEventListener('click', async () => {
-    if (!activeTake) return;
     if (isPlaying) {
       stopPlayback();
       return;
     }
-    statusText.textContent = 'Traitement EQ + comp auto (-0.1 dB / 3dB GR)...';
-    const processed = processOutputBuffer(activeTake.left, activeTake.right);
+    const mixed = mixTracksToStereo(0, null);
+    if (mixed.left.length === 0) return;
+
+    statusText.textContent = 'Mixage + EQ + comp auto (-0.1 dB / 3dB GR)...';
+    const processed = processOutputBuffer(mixed.left, mixed.right);
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     const pbCtx = new AudioContextClass({ sampleRate: SAMPLE_RATE });
@@ -1862,7 +2168,7 @@
     playStartOffsetSec = startOffset;
     playEndSec = outSec;
     btnPlay.textContent = '⏸ Stop lecture';
-    statusText.textContent = soloBandId ? 'Lecture (Solo bande EQ)' : 'Lecture';
+    statusText.textContent = 'Lecture multipiste';
 
     src.start(0, startOffset, Math.max(0.05, outSec - startOffset));
     src.onended = () => {
@@ -1884,28 +2190,28 @@
   });
 
   btnCut.addEventListener('click', () => {
-    if (!activeTake) return;
+    const trk = getSelectedTrack();
+    if (!trk || !trk.left.length) return;
     stopPlayback();
-    const prevSolo = soloBandId;
-    soloBandId = null;
 
-    const total = activeTake.left.length;
+    const total = trk.left.length;
     const sIdx = Math.max(0, Math.min(total - 1, Math.floor(total * startRatio)));
     const eIdx = Math.max(sIdx + 1, Math.min(total, Math.floor(total * endRatio)));
 
-    const processed = processOutputBuffer(activeTake.left, activeTake.right, sIdx, eIdx);
-    soloBandId = prevSolo;
+    trk.left = trk.left.slice(sIdx, eIdx);
+    trk.right = trk.right.slice(sIdx, eIdx);
+    trk.peaks = computePeaks(trk.left, trk.right, 900);
 
-    const cutTake = {
-      name: `${activeTake.name}_cut`,
-      left: processed.left,
-      right: processed.right,
-      peaks: computePeaks(processed.left, processed.right, 900)
-    };
-    takesHistory.unshift(cutTake);
-    renderTakesList();
-    setActiveTake(cutTake);
-    statusText.textContent = 'Sélection coupée (-0.1 dB / 3dB GR)';
+    startRatio = 0.0;
+    endRatio = 1.0;
+    playheadRatio = 0.0;
+    viewStartRatio = 0.0;
+    viewSpanRatio = 1.0;
+    updateZoomUI();
+    updateSelectionLabels();
+    renderTracksList();
+    drawWaveform();
+    statusText.textContent = `${trk.name} coupée`;
   });
 
   function encodeWavBlob(left, right) {
@@ -1947,44 +2253,27 @@
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
-  async function shareOrDownload(blob, filename) {
-    const file = new File([blob], filename, { type: blob.type });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: filename });
-        statusText.textContent = `Partagé : ${filename}`;
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    statusText.textContent = `Téléchargé : ${filename}`;
-  }
-
-  function exportWav(take) {
+  async function exportWav() {
+    const mixed = mixTracksToStereo(0, null);
+    if (mixed.left.length === 0) return;
     statusText.textContent = 'Export WAV (-0.1 dB / 3dB GR)...';
     const prevSolo = soloBandId;
     soloBandId = null;
-    const processed = processOutputBuffer(take.left, take.right);
+    const processed = processOutputBuffer(mixed.left, mixed.right);
     soloBandId = prevSolo;
 
     const blob = encodeWavBlob(processed.left, processed.right);
-    shareOrDownload(blob, `${take.name}.wav`);
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    await saveBlobToPhone(blob, `STEREO_REC_${stamp}.wav`);
   }
 
-  async function exportMp3(take) {
+  async function exportMp3() {
+    const mixed = mixTracksToStereo(0, null);
+    if (mixed.left.length === 0) return;
     statusText.textContent = 'Préparation MP3 320 kbps (-0.1 dB)...';
     const prevSolo = soloBandId;
     soloBandId = null;
-    const processed = processOutputBuffer(take.left, take.right);
+    const processed = processOutputBuffer(mixed.left, mixed.right);
     soloBandId = prevSolo;
 
     if (!window.lamejs) {
@@ -1997,6 +2286,7 @@
       });
     }
 
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
     if (window.lamejs && window.lamejs.Mp3Encoder) {
       const enc = new window.lamejs.Mp3Encoder(2, SAMPLE_RATE, 320);
       const frames = Math.min(processed.left.length, processed.right.length);
@@ -2019,17 +2309,257 @@
       const flushed = enc.flush();
       if (flushed.length > 0) mp3Data.push(new Uint8Array(flushed));
       const blob = new Blob(mp3Data, { type: 'audio/mpeg' });
-      await shareOrDownload(blob, `${take.name}.mp3`);
+      await saveBlobToPhone(blob, `STEREO_REC_${stamp}.mp3`);
     } else {
-      statusText.textContent = 'Hors ligne : export WAV';
       const blob = encodeWavBlob(processed.left, processed.right);
-      shareOrDownload(blob, `${take.name}.wav`);
+      await saveBlobToPhone(blob, `STEREO_REC_${stamp}.wav`);
     }
   }
 
-  btnExportWav.addEventListener('click', () => { if (activeTake) exportWav(activeTake); });
-  btnExportMp3.addEventListener('click', () => { if (activeTake) exportMp3(activeTake); });
+  btnExportWav.addEventListener('click', exportWav);
+  btnExportMp3.addEventListener('click', exportMp3);
 
+  // --- TRADUCTION AUDIO → MIDI (AUTOCORRÉLATION + EXPORT SMF .MID) ---
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function midiToNoteName(m) {
+    const n = Math.max(0, Math.min(127, Math.round(m)));
+    return `${NOTE_NAMES[n % 12]}${Math.floor(n / 12) - 1}`;
+  }
+  function freqToMidiFloat(freq) {
+    return 69 + 12 * Math.log2(freq / 440);
+  }
+
+  // Détection de fréquence fondamentale par autocorrélation normalisée (NSDF/ACF)
+  function detectPitchAutocorr(frame, sampleRate) {
+    let rms = 0;
+    for (let i = 0; i < frame.length; i++) rms += frame[i] * frame[i];
+    rms = Math.sqrt(rms / frame.length);
+    const db = linearToDb(rms);
+    const threshDb = Number(midiThreshSlider.value);
+    if (db < threshDb) return null;
+
+    // Recherche de période entre ~55 Hz (A1, MIDI 33) et ~1760 Hz (A6, MIDI 93)
+    const minLag = Math.floor(sampleRate / 1760);
+    const maxLag = Math.min(frame.length - 2, Math.floor(sampleRate / 55));
+
+    let bestLag = -1;
+    let bestCorr = 0;
+
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let num = 0;
+      let den1 = 0;
+      let den2 = 0;
+      for (let i = 0; i < frame.length - lag; i++) {
+        const a = frame[i];
+        const b = frame[i + lag];
+        num += a * b;
+        den1 += a * a;
+        den2 += b * b;
+      }
+      const denom = Math.sqrt(den1 * den2) + 1e-12;
+      const corr = num / denom;
+      if (corr > bestCorr) {
+        bestCorr = corr;
+        bestLag = lag;
+      }
+    }
+
+    if (bestLag <= 0 || bestCorr < 0.72) return null;
+
+    // Interpolation parabolique autour du pic pour plus de précision
+    let refinedLag = bestLag;
+    if (bestLag > minLag && bestLag < maxLag) {
+      const calcC = lag => {
+        let n = 0, d1 = 0, d2 = 0;
+        for (let i = 0; i < frame.length - lag; i++) {
+          n += frame[i] * frame[i + lag];
+          d1 += frame[i] * frame[i];
+          d2 += frame[i + lag] * frame[i + lag];
+        }
+        return n / (Math.sqrt(d1 * d2) + 1e-12);
+      };
+      const cPrev = calcC(bestLag - 1);
+      const cCurr = bestCorr;
+      const cNext = calcC(bestLag + 1);
+      const denom = (cPrev - 2 * cCurr + cNext);
+      if (Math.abs(denom) > 1e-9) {
+        refinedLag += 0.5 * (cPrev - cNext) / denom;
+      }
+    }
+
+    const freq = sampleRate / refinedLag;
+    const midiFloat = freqToMidiFloat(freq);
+    const velocity = Math.max(25, Math.min(120, Math.round(60 + (db - threshDb) * 2.2)));
+    return { midi: Math.round(midiFloat), midiFloat, velocity };
+  }
+
+  function transcribeAudioToMidiNotes(left, right, sIdx, eIdx) {
+    const hopSize = 512; // ~11.6 ms à 44.1 kHz
+    const winSize = 2048;
+    const rawFrames = [];
+
+    for (let i = sIdx; i < eIdx; i += hopSize) {
+      const timeSec = (i - sIdx) / SAMPLE_RATE;
+      const frame = new Float32Array(winSize);
+      for (let j = 0; j < winSize && (i + j) < eIdx; j++) {
+        const l = left[i + j] || 0;
+        const r = (right && right.length > i + j) ? right[i + j] : l;
+        // Fenêtre de Hann
+        const w = 0.5 * (1 - Math.cos((2 * Math.PI * j) / (winSize - 1)));
+        frame[j] = 0.5 * (l + r) * w;
+      }
+      const p = detectPitchAutocorr(frame, SAMPLE_RATE);
+      rawFrames.push({ timeSec, pitch: p });
+    }
+
+    // Regroupement en notes continues (avec anti-rebond court)
+    const notes = [];
+    let cur = null;
+    const frameDur = hopSize / SAMPLE_RATE;
+
+    for (const rf of rawFrames) {
+      if (rf.pitch && rf.pitch.midi >= 24 && rf.pitch.midi <= 108) {
+        if (!cur) {
+          cur = {
+            midi: rf.pitch.midi,
+            startSec: rf.timeSec,
+            endSec: rf.timeSec + frameDur,
+            velocity: rf.pitch.velocity
+          };
+        } else if (Math.abs(rf.pitch.midi - cur.midi) <= 0) {
+          cur.endSec = rf.timeSec + frameDur;
+          cur.velocity = Math.max(cur.velocity, rf.pitch.velocity);
+        } else {
+          // Changement de note
+          if (cur.endSec - cur.startSec >= 0.055) notes.push(cur);
+          cur = {
+            midi: rf.pitch.midi,
+            startSec: rf.timeSec,
+            endSec: rf.timeSec + frameDur,
+            velocity: rf.pitch.velocity
+          };
+        }
+      } else if (cur) {
+        if (cur.endSec - cur.startSec >= 0.055) notes.push(cur);
+        cur = null;
+      }
+    }
+    if (cur && cur.endSec - cur.startSec >= 0.055) {
+      notes.push(cur);
+    }
+    return notes;
+  }
+
+  function writeVarLen(bytes, value) {
+    let buffer = value & 0x7F;
+    while ((value >>= 7) > 0) {
+      buffer <<= 8;
+      buffer |= ((value & 0x7F) | 0x80);
+    }
+    while (true) {
+      bytes.push(buffer & 0xFF);
+      if (buffer & 0x80) buffer >>= 8;
+      else break;
+    }
+  }
+
+  // Construction d'un fichier MIDI standard (SMF Format 0, 120 BPM, 480 PPQN)
+  function buildStandardMidiFile(notes, bpm = 120, ppqn = 480) {
+    const ticksPerSec = (bpm / 60) * ppqn;
+    const events = [];
+
+    for (const n of notes) {
+      const startTick = Math.max(0, Math.round(n.startSec * ticksPerSec));
+      const endTick = Math.max(startTick + Math.round(0.06 * ticksPerSec), Math.round(n.endSec * ticksPerSec));
+      events.push({ tick: startTick, type: 'on', note: n.midi, vel: n.velocity });
+      events.push({ tick: endTick, type: 'off', note: n.midi, vel: 0 });
+    }
+
+    // Tri chronologique (Note Off avant Note On sur le même tick pour éviter les notes collées)
+    events.sort((a, b) => {
+      if (a.tick !== b.tick) return a.tick - b.tick;
+      if (a.type === b.type) return 0;
+      return a.type === 'off' ? -1 : 1;
+    });
+
+    const trackData = [];
+    // Tempo meta event (120 BPM = 500000 µs per quarter note)
+    const usPerBeat = Math.round(60000000 / bpm);
+    trackData.push(0x00, 0xFF, 0x51, 0x03,
+      (usPerBeat >> 16) & 0xFF,
+      (usPerBeat >> 8) & 0xFF,
+      usPerBeat & 0xFF
+    );
+
+    let lastTick = 0;
+    for (const ev of events) {
+      const delta = Math.max(0, ev.tick - lastTick);
+      lastTick = ev.tick;
+      writeVarLen(trackData, delta);
+      if (ev.type === 'on') {
+        trackData.push(0x90, ev.note & 0x7F, ev.vel & 0x7F);
+      } else {
+        trackData.push(0x80, ev.note & 0x7F, 0x00);
+      }
+    }
+
+    // End of Track
+    trackData.push(0x00, 0xFF, 0x2F, 0x00);
+
+    const header = [
+      0x4D, 0x54, 0x68, 0x64, // "MThd"
+      0x00, 0x00, 0x00, 0x06, // Length 6
+      0x00, 0x00,             // Format 0
+      0x00, 0x01,             // 1 track
+      (ppqn >> 8) & 0xFF, ppqn & 0xFF
+    ];
+
+    const trkLen = trackData.length;
+    const trackHeader = [
+      0x4D, 0x54, 0x72, 0x6B, // "MTrk"
+      (trkLen >> 24) & 0xFF,
+      (trkLen >> 16) & 0xFF,
+      (trkLen >> 8) & 0xFF,
+      trkLen & 0xFF
+    ];
+
+    return new Uint8Array([...header, ...trackHeader, ...trackData]);
+  }
+
+  btnTranscodeMidi.addEventListener('click', () => {
+    const trk = getSelectedTrack();
+    if (!trk || !trk.left.length) return;
+    statusText.textContent = 'Analyse fréquentielle → MIDI...';
+
+    const total = trk.left.length;
+    const sIdx = Math.max(0, Math.min(total - 1, Math.floor(total * startRatio)));
+    const eIdx = Math.max(sIdx + 1, Math.min(total, Math.floor(total * endRatio)));
+
+    generatedMidiEvents = transcribeAudioToMidiNotes(trk.left, trk.right, sIdx, eIdx);
+    generatedMidiBytes = buildStandardMidiFile(generatedMidiEvents);
+
+    midiSummary.textContent = `${generatedMidiEvents.length} note${generatedMidiEvents.length > 1 ? 's' : ''}`;
+    btnExportMidi.disabled = generatedMidiEvents.length === 0;
+
+    if (generatedMidiEvents.length === 0) {
+      midiNotesPreview.textContent = 'Aucune note détectée. Baisse le seuil (ex. -45 dB) ou joue une note plus claire.';
+    } else {
+      midiNotesPreview.textContent = generatedMidiEvents
+        .map(n => `${midiToNoteName(n.midi)} (${n.startSec.toFixed(2)}s → ${n.endSec.toFixed(2)}s, vel ${n.velocity})`)
+        .join('  •  ');
+    }
+    statusText.textContent = `MIDI prêt (${generatedMidiEvents.length} notes)`;
+  });
+
+  btnExportMidi.addEventListener('click', async () => {
+    if (!generatedMidiBytes) return;
+    const blob = new Blob([generatedMidiBytes], { type: 'audio/midi' });
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    await saveBlobToPhone(blob, `STEREO_REC_${stamp}.mid`);
+  });
+
+  // Initialisation multipiste avec Piste 1
+  createTrack('Piste 1');
   syncProQBar();
   updateZoomUI();
   drawEqGraph();
