@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>StereoRec Studio • Multipiste, EQ/Piste, TR-808, Moog, Pad, Voix & Reverb</title>
+<title>StereoRec Studio • Multipiste, Boucle BPM, EQ/Piste, TR-808, Moog, Pad & Reverb</title>
 <style>
   :root {
     --bg: #0c0e12;
@@ -134,6 +134,7 @@
   button:active { transform: scale(0.98); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   .mini-btn { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+  .loop-active-btn { background: #14532d !important; border-color: var(--green) !important; color: var(--green) !important; }
 
   .rec-controls { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-top: 8px; }
   .btn-rec { height: 46px; font-size: 15px; background: var(--red); border: none; }
@@ -303,7 +304,7 @@
 </head>
 <body>
 
-  <!-- EN-TÊTE TRANSPORT & MICRO TÉLÉPHONE & LATENCE -->
+  <!-- EN-TÊTE TRANSPORT & BPM & BOUCLE & MICRO TÉLÉPHONE -->
   <div class="card">
     <div class="header">
       <span class="badge">STÉRÉO REC STUDIO • 44.1 kHz</span>
@@ -312,23 +313,45 @@
 
     <div class="sub-box">
       <div class="row">
-        <span style="font-size:11px; color:var(--muted);">🎙️ Micro téléphone forcé :</span>
+        <span style="font-size:11px; color:var(--muted);">🎙️ Micro téléphone :</span>
         <select id="micSelect" style="max-width:62%; font-size:11px;"></select>
       </div>
+
+      <!-- TEMPO BPM & BOUCLAGE CALÉ AU BPM -->
       <div class="row">
-        <label class="toggle">
-          <input type="checkbox" id="clickEnabledToggle">
-          <span>Clic</span>
-        </label>
-        <div style="display:flex; align-items:center; gap:4px;">
+        <div style="display:flex; align-items:center; gap:5px;">
           <span style="font-size:11px; color:var(--muted);">BPM:</span>
-          <input id="bpmInput" type="number" min="40" max="240" value="120" style="width:58px;">
+          <input id="bpmInput" type="number" min="40" max="240" value="120" style="width:56px;">
+          <label class="toggle">
+            <input type="checkbox" id="clickEnabledToggle">
+            <span>Clic</span>
+          </label>
         </div>
-        <button id="btnCalibrateLatency" class="mini-btn" style="background:#3b2667; border-color:#7c4dff;">🎯 Calibrer latence</button>
+
+        <div style="display:flex; align-items:center; gap:5px;">
+          <select id="loopBarsSelect" style="font-size:11px;">
+            <option value="1">1 mesure</option>
+            <option value="2">2 mesures</option>
+            <option value="4" selected>4 mesures</option>
+            <option value="8">8 mesures</option>
+            <option value="16">16 mesures</option>
+          </select>
+          <button id="btnSnapLoopBpm" class="mini-btn" style="background:#1a365d; border-color:#2b6cb0;" title="Caler les locators IN/OUT exactement sur les mesures du BPM">🧲 Caler BPM</button>
+        </div>
       </div>
+
       <div class="row">
-        <span style="font-size:11px; color:var(--muted);">Décalage piste (Latence) :</span>
-        <span id="latencyLabel" style="font-size:11px; font-weight:800; color:var(--accent);">140 ms</span>
+        <button id="btnLoopToggle" class="mini-btn loop-active-btn">🔁 Boucle BPM : ON</button>
+        <label class="toggle">
+          <input type="checkbox" id="snapGridToggle" checked>
+          <span>Aimant grille BPM</span>
+        </label>
+        <span id="loopDurBpmLabel" style="font-size:11px; font-weight:800; color:var(--green);">4 mes = 8.00s</span>
+      </div>
+
+      <div class="row">
+        <span style="font-size:11px; color:var(--muted);">Latence : <b id="latencyLabel" style="color:var(--accent);">140 ms</b></span>
+        <button id="btnCalibrateLatency" class="mini-btn" style="background:#3b2667; border-color:#7c4dff;">🎯 Calibrer</button>
       </div>
       <input type="range" id="latencyOffsetSlider" min="0" max="600" step="2" value="140">
     </div>
@@ -384,14 +407,16 @@
         <span id="selectionLabel">IN: 0.00s → OUT: 0.00s</span>
         <span id="durationLabel">Durée: 0.00s</span>
       </div>
-      <div class="status">Appui long entre les locataires : Copier / Coller / Couper • Appui long ailleurs : Coller à l'endroit du doigt.</div>
+      <div class="status">Appui long entre les locators : Copier / Coller / Couper • Appui long ailleurs : Coller à l'endroit du doigt.</div>
 
       <div class="row" style="margin-top:6px;">
         <label class="toggle">
           <input type="checkbox" id="exportMixToggle" checked>
-          <span>Écouter / Exporter le Mix complet (sinon Piste sélectionnée)</span>
+          <span>Écouter / Exporter le Mix complet</span>
         </label>
-        <button id="btnPlay" class="mini-btn" style="background:#263244;" disabled>▶ Écouter</button>
+        <div style="display:flex; gap:5px;">
+          <button id="btnPlay" class="mini-btn" style="background:#1c4532; border-color:var(--green);" disabled>▶ Boucler</button>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -501,7 +526,7 @@
           <span id="trSeqLabel" style="font-size:11px; font-weight:700;">Pas de séquence : Kick 808 (16 pas)</span>
           <div style="display:flex; gap:5px; align-items:center;">
             <span style="font-size:11px; color:var(--muted);">Mesures:</span>
-            <input id="trBarsInput" type="number" min="1" max="16" value="2" style="width:48px;">
+            <input id="trBarsInput" type="number" min="1" max="16" value="4" style="width:48px;">
             <button id="btnClear808Step" class="mini-btn">Effacer</button>
           </div>
         </div>
@@ -656,6 +681,84 @@
     { id: 'pad',   label: '🎹 Synthé Pad', tab: 'tabPad' }
   ];
   const $ = id => document.getElementById(id);
+
+  // --- BOUCLAGE CALÉ AU BPM ---
+  let isBpmLoopEnabled = true;
+  const bpmInput = $('bpmInput');
+  const loopBarsSelect = $('loopBarsSelect');
+  const btnLoopToggle = $('btnLoopToggle');
+  const btnSnapLoopBpm = $('btnSnapLoopBpm');
+  const snapGridToggle = $('snapGridToggle');
+  const loopDurBpmLabel = $('loopDurBpmLabel');
+
+  function getBpm() { return Math.max(40, Math.min(240, Number(bpmInput.value) || 120)); }
+  function getBarDurationSec() { return (60 / getBpm()) * 4; }
+  function getBeatDurationSec() { return 60 / getBpm(); }
+  function getLoopBars() { return Math.max(1, Number(loopBarsSelect.value) || 4); }
+  function getTargetLoopSec() { return getBarDurationSec() * getLoopBars(); }
+
+  function updateBpmLoopInfo() {
+    const bars = getLoopBars();
+    const sec = getTargetLoopSec();
+    loopDurBpmLabel.textContent = `${bars} mes = ${sec.toFixed(2)}s`;
+    $('btnPlay').textContent = isPlaying ? '⏸ Stop' : (isBpmLoopEnabled ? '▶ Boucler' : '▶ Écouter');
+    drawAllTrackWaveforms();
+  }
+
+  bpmInput.addEventListener('input', () => {
+    $('trBarsInput').value = loopBarsSelect.value;
+    updateBpmLoopInfo();
+  });
+  loopBarsSelect.addEventListener('change', () => {
+    $('trBarsInput').value = loopBarsSelect.value;
+    updateBpmLoopInfo();
+  });
+
+  btnLoopToggle.addEventListener('click', () => {
+    isBpmLoopEnabled = !isBpmLoopEnabled;
+    btnLoopToggle.textContent = isBpmLoopEnabled ? '🔁 Boucle BPM : ON' : '🔁 Boucle BPM : OFF';
+    btnLoopToggle.classList.toggle('loop-active-btn', isBpmLoopEnabled);
+    updateBpmLoopInfo();
+  });
+
+  function snapRatioToBeatGrid(ratio, totalDurSec) {
+    if (!snapGridToggle.checked || totalDurSec <= 0) return ratio;
+    const beatSec = getBeatDurationSec();
+    const sec = ratio * totalDurSec;
+    const snappedSec = Math.round(sec / beatSec) * beatSec;
+    return Math.max(0, Math.min(1, snappedSec / totalDurSec));
+  }
+
+  btnSnapLoopBpm.addEventListener('click', () => {
+    const targetSec = getTargetLoopSec();
+    const targetSamples = Math.floor(targetSec * SAMPLE_RATE);
+
+    // Si une piste a du contenu, on cale IN/OUT sur le nombre exact de mesures au BPM (et on étend si besoin)
+    const maxLen = Math.max(targetSamples, ...tracks.map(t => t.left ? t.left.length : 0));
+    tracks.forEach(tr => {
+      if (tr.left && tr.left.length > 0 && tr.left.length < targetSamples) {
+        const padL = new Float32Array(targetSamples), padR = new Float32Array(targetSamples);
+        padL.set(tr.left, 0); padR.set(tr.right, 0);
+        tr.left = padL; tr.right = padR;
+        tr.peaks = computePeaks(tr.left, tr.right, 900);
+      }
+    });
+
+    const totalDur = maxLen / SAMPLE_RATE;
+    const startSec = snapRatioToBeatGrid(startRatio, totalDur) * totalDur;
+    const endSec = Math.min(totalDur, startSec + targetSec);
+
+    startRatio = totalDur > 0 ? Math.max(0, startSec / totalDur) : 0;
+    endRatio = totalDur > 0 ? Math.min(1, Math.max(startRatio + 0.01, endSec / totalDur)) : 1;
+    playheadRatio = startRatio;
+
+    isBpmLoopEnabled = true;
+    btnLoopToggle.textContent = '🔁 Boucle BPM : ON';
+    btnLoopToggle.classList.add('loop-active-btn');
+    renderTracksUI();
+    updateSelectionLabels();
+    statusText.textContent = `Boucle calée : ${getLoopBars()} mesures à ${getBpm()} BPM (${targetSec.toFixed(2)}s)`;
+  });
 
   // --- NAVIGATION PAR ONGLETS ---
   function openTab(tabId) {
@@ -888,7 +991,6 @@
   function dbToLinear(db) { return Math.pow(10, db / 20); }
   function linearToDb(v) { return v <= 1e-6 ? -120 : 20 * Math.log10(v); }
   function formatDb(v) { const db = linearToDb(v); return db <= -60 ? '-∞ dB' : `${db.toFixed(1)} dB`; }
-  function getBpm() { return Math.max(40, Math.min(240, Number($('bpmInput').value) || 120)); }
 
   function defaultBands() {
     return [
@@ -898,7 +1000,7 @@
     ];
   }
 
-  // --- ÉTAT MULTIPISTE (CHAQUE PISTE A UN TYPE D'INSTRUMENT À LA RACINE : voice | tr808 | moog | pad) ---
+  // --- ÉTAT MULTIPISTE ---
   let nextTrackId = 2;
   let tracks = [
     { id: 1, name: 'Piste 1', instType: 'voice', color: TRACK_COLORS[0], armed: true, mute: false, solo: false, volumeDb: 0, pan: 0, revSend: 0, eqActive: true, bands: defaultBands(), nextBandId: 4, left: null, right: null, peaks: new Float32Array(0) }
@@ -1155,7 +1257,7 @@
   $('trToneSlider').addEventListener('input', e => { drumKit[selectedDrumIdx].tone = Number(e.target.value); $('trToneVal').textContent = `${e.target.value}%`; });
   $('btnClear808Step').addEventListener('click', () => { drumKit[selectedDrumIdx].seq.fill(0); syncTrEditorUI(); });
 
-  function render808PatternBuffer(bars = 2) {
+  function render808PatternBuffer(bars = 4) {
     const stepSec = (60 / getBpm()) / 4, totalSteps = bars * 16, totalSamples = Math.floor(totalSteps * stepSec * SAMPLE_RATE);
     const L = new Float32Array(totalSamples), R = new Float32Array(totalSamples);
     drumKit.forEach(d => {
@@ -1171,7 +1273,7 @@
   }
 
   $('btnPlay808Seq').addEventListener('click', () => {
-    const bars = Math.max(1, Math.min(16, Number($('trBarsInput').value) || 2));
+    const bars = Math.max(1, Math.min(16, Number($('trBarsInput').value) || getLoopBars()));
     const pat = render808PatternBuffer(bars), ctx = getLiveInstCtx();
     const buf = ctx.createBuffer(2, pat.left.length, SAMPLE_RATE);
     buf.getChannelData(0).set(pat.left); buf.getChannelData(1).set(pat.right);
@@ -1179,10 +1281,11 @@
   });
 
   $('btnRender808ToTrack').addEventListener('click', () => {
-    const tr = getArmedTrack(), bars = Math.max(1, Math.min(16, Number($('trBarsInput').value) || 2));
+    const tr = getArmedTrack(), bars = Math.max(1, Math.min(16, Number($('trBarsInput').value) || getLoopBars()));
+    loopBarsSelect.value = String(bars); updateBpmLoopInfo();
     const pat = render808PatternBuffer(bars);
     tr.left = pat.left; tr.right = pat.right; tr.instType = 'tr808'; tr.peaks = computePeaks(tr.left, tr.right, 900);
-    selectTrack(tr.id); statusText.textContent = `Pattern TR-808 posé sur ${tr.name}`;
+    selectTrack(tr.id); statusText.textContent = `TR-808 (${bars} mesures @ ${getBpm()} BPM) posé sur ${tr.name}`;
   });
 
   // --- CLAVIERS TACTILES : BASSE MOOG & SYNTHÉ PAD ---
@@ -1275,7 +1378,11 @@
   }
 
   function renderCapturedSynthToTrack(cap) {
-    const totalSec = Math.max(0.5, (performance.now() - cap.startTime) / 1000), totalSamples = Math.floor(totalSec * SAMPLE_RATE);
+    const rawSec = Math.max(0.5, (performance.now() - cap.startTime) / 1000);
+    // Calage automatique sur un multiple exact de mesures au BPM si Boucle BPM active
+    const barSec = getBarDurationSec();
+    const totalSec = isBpmLoopEnabled ? Math.max(barSec, Math.ceil(rawSec / barSec) * barSec) : rawSec;
+    const totalSamples = Math.floor(totalSec * SAMPLE_RATE);
     const L = new Float32Array(totalSamples), R = new Float32Array(totalSamples);
     cap.events.forEach(ev => {
       const sIdx = Math.max(0, Math.floor(ev.startSec * SAMPLE_RATE)), endSec = ev.endSec !== null ? ev.endSec : totalSec;
@@ -1304,7 +1411,7 @@
     });
     const tr = getArmedTrack();
     tr.left = L; tr.right = R; tr.instType = cap.mode; tr.peaks = computePeaks(L, R, 900);
-    selectTrack(tr.id); statusText.textContent = `Jeu ${cap.mode.toUpperCase()} enregistré sur ${tr.name}`;
+    selectTrack(tr.id); statusText.textContent = `Jeu ${cap.mode.toUpperCase()} calé au BPM (${totalSec.toFixed(2)}s) sur ${tr.name}`;
   }
 
   function toggleLiveSynthCapture(mode, btnEl) {
@@ -1312,7 +1419,7 @@
       const finished = liveCaptureState; liveCaptureState = null; btnEl.textContent = '● Capturer jeu'; renderCapturedSynthToTrack(finished);
     } else {
       liveCaptureState = { mode, startTime: performance.now(), events: [] }; btnEl.textContent = '■ Stop capture';
-      statusText.textContent = `Joue sur le clavier ${mode.toUpperCase()}...`;
+      statusText.textContent = `Joue sur le clavier ${mode.toUpperCase()} (@ ${getBpm()} BPM)...`;
     }
   }
 
@@ -1499,7 +1606,7 @@
   });
   eqCanvas.addEventListener('pointerup', () => { eqDragMode = null; eqDraggingBandId = null; });
 
-  // --- ENREGISTREMENT MICRO TÉLÉPHONE ---
+  // --- ENREGISTREMENT MICRO TÉLÉPHONE (AVEC MONITORING BOUCLÉ AU BPM) ---
   let audioCtx = null, mediaStream = null, sourceNode = null, processorNode = null;
   let isRecording = false, isPaused = false, recChunksL = [], recChunksR = [], recPeaks = [];
   let monBufferL = null, monBufferR = null, monCursor = 0;
@@ -1527,10 +1634,17 @@
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     sourceNode = audioCtx.createMediaStreamSource(mediaStream);
 
+    const loopSec = getTargetLoopSec();
+    const loopSamples = Math.floor(loopSec * SAMPLE_RATE);
     const otherMix = $('overdubToggle').checked ? mixAllTracks(targetTrack.id) : { left: new Float32Array(0), right: new Float32Array(0) };
-    const clk = renderClickBuffer(180), monLen = Math.max(otherMix.left.length, clk.left.length);
+    const clk = renderClickBuffer(isBpmLoopEnabled ? loopSec : 180);
+    const monLen = isBpmLoopEnabled ? loopSamples : Math.max(otherMix.left.length, clk.left.length);
+
     monBufferL = new Float32Array(monLen); monBufferR = new Float32Array(monLen);
-    for (let i = 0; i < monLen; i++) { monBufferL[i] = (otherMix.left[i] || 0) + (clk.left[i] || 0); monBufferR[i] = (otherMix.right[i] || 0) + (clk.right[i] || 0); }
+    for (let i = 0; i < monLen; i++) {
+      monBufferL[i] = (otherMix.left[i] || 0) + (clk.left[i] || 0);
+      monBufferR[i] = (otherMix.right[i] || 0) + (clk.right[i] || 0);
+    }
     monCursor = 0;
 
     processorNode = audioCtx.createScriptProcessor(1024, 2, 2);
@@ -1545,8 +1659,14 @@
       for (let i = 0; i < inL.length; i++) {
         const sL = inL[i] * gainLin, sR = inR[i] * gainLin; cL[i] = sL; cR[i] = sR;
         if (Math.abs(sL) > maxL) maxL = Math.abs(sL); if (Math.abs(sR) > maxR) maxR = Math.abs(sR);
-        if (monBufferL && monCursor < monBufferL.length) { outL[i] = monBufferL[monCursor]; outR[i] = monBufferR[monCursor]; monCursor++; }
-        else { outL[i] = 0; outR[i] = 0; }
+        if (monBufferL && monBufferL.length > 0) {
+          if (isBpmLoopEnabled) {
+            const idx = monCursor % monBufferL.length;
+            outL[i] = monBufferL[idx]; outR[i] = monBufferR[idx]; monCursor++;
+          } else if (monCursor < monBufferL.length) {
+            outL[i] = monBufferL[monCursor]; outR[i] = monBufferR[monCursor]; monCursor++;
+          } else { outL[i] = 0; outR[i] = 0; }
+        } else { outL[i] = 0; outR[i] = 0; }
       }
       recChunksL.push(cL); recChunksR.push(cR); recPeaks.push(Math.min(1, Math.max(maxL, maxR)));
       $('vuL').style.width = `${Math.min(100, maxL * 100)}%`; $('vuR').style.width = `${Math.min(100, maxR * 100)}%`;
@@ -1556,7 +1676,7 @@
 
     sourceNode.connect(processorNode); processorNode.connect(audioCtx.destination);
     $('btnRec').textContent = '■ STOP'; $('btnRec').classList.add('recording'); $('btnPause').disabled = false;
-    statusText.textContent = `Enregistrement (${targetTrack.name})...`;
+    statusText.textContent = `Enregistrement (${targetTrack.name} @ ${getBpm()} BPM)...`;
   }
 
   async function stopRecording() {
@@ -1594,7 +1714,7 @@
     else { await audioCtx?.resume(); $('btnPause').textContent = '⏸ PAUSE'; $('btnPause').classList.remove('paused'); }
   });
 
-  // --- RENDU PISTES (SÉLECTEUR D'INSTRUMENT À LA RACINE DE CHAQUE PISTE) ---
+  // --- RENDU PISTES ---
   function computePeaks(left, right, bars = 900) {
     const len = Math.min(left.length, right.length); if (!len) return new Float32Array(0);
     const out = new Float32Array(bars), step = Math.max(1, Math.floor(len / bars));
@@ -1724,12 +1844,30 @@
 
   function updateSelectionLabels() {
     const tr = getSelectedTrack(), dur = tr?.left ? tr.left.length / SAMPLE_RATE : 0;
-    $('selectionLabel').textContent = `IN: ${(dur * startRatio).toFixed(2)}s → OUT: ${(dur * endRatio).toFixed(2)}s`;
+    const selDur = dur * (endRatio - startRatio);
+    const barsCount = getBarDurationSec() > 0 ? (selDur / getBarDurationSec()).toFixed(2) : '0';
+    $('selectionLabel').textContent = `IN: ${(dur * startRatio).toFixed(2)}s → OUT: ${(dur * endRatio).toFixed(2)}s (${barsCount} mes)`;
     $('durationLabel').textContent = `Durée: ${dur.toFixed(2)}s`;
   }
 
   function ratioToViewX(r, w) { return ((r - viewStartRatio) / Math.max(0.0001, viewSpanRatio)) * w; }
   function viewXToRatio(px, w) { return Math.max(0, Math.min(1, viewStartRatio + (px / Math.max(1, w)) * viewSpanRatio)); }
+
+  function drawBpmGridOnTrack(ctx, w, h, durSec) {
+    if (durSec <= 0) return;
+    const beatSec = getBeatDurationSec();
+    const totalBeats = Math.floor(durSec / beatSec);
+    if (totalBeats > 256) return;
+    for (let b = 1; b <= totalBeats; b++) {
+      const r = (b * beatSec) / durSec;
+      if (r < viewStartRatio || r > viewStartRatio + viewSpanRatio) continue;
+      const x = ratioToViewX(r, w);
+      const isBar = (b % 4 === 0);
+      ctx.strokeStyle = isBar ? 'rgba(0, 229, 255, 0.28)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = isBar ? 1.2 : 1;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+  }
 
   function drawAllTrackWaveforms(live = false) {
     tracks.forEach(tr => {
@@ -1744,8 +1882,11 @@
       }
       if (!tr.peaks?.length) return;
 
+      const durSec = tr.left ? tr.left.length / SAMPLE_RATE : 0;
+      drawBpmGridOnTrack(ctx, w, h, durSec);
+
       const isSel = tr.id === selectedTrackId, sX = ratioToViewX(startRatio, w), eX = ratioToViewX(endRatio, w);
-      if (isSel) { ctx.fillStyle = 'rgba(0, 230, 118, 0.14)'; ctx.fillRect(sX, 0, Math.max(0, eX - sX), h); }
+      if (isSel) { ctx.fillStyle = isBpmLoopEnabled ? 'rgba(0, 230, 118, 0.16)' : 'rgba(0, 229, 255, 0.12)'; ctx.fillRect(sX, 0, Math.max(0, eX - sX), h); }
 
       const cnt = tr.peaks.length, i0 = Math.floor(viewStartRatio * cnt), i1 = Math.min(cnt - 1, Math.ceil((viewStartRatio + viewSpanRatio) * cnt));
       ctx.lineWidth = 2;
@@ -1773,10 +1914,13 @@
       if (selectedTrackId !== trackId) selectTrack(trackId);
       const tr = getSelectedTrack(); cnv.setPointerCapture(e.pointerId);
       const rect = cnv.getBoundingClientRect(), px = ((e.clientX - rect.left) / rect.width) * cnv.width;
-      const r = viewXToRatio(px, cnv.width), sPx = ratioToViewX(startRatio, cnv.width), ePx = ratioToViewX(endRatio, cnv.width);
+      const rawR = viewXToRatio(px, cnv.width);
+      const durSec = tr?.left ? tr.left.length / SAMPLE_RATE : 0;
+      const r = snapRatioToBeatGrid(rawR, durSec);
+      const sPx = ratioToViewX(startRatio, cnv.width), ePx = ratioToViewX(endRatio, cnv.width);
 
       longPressTriggered = false;
-      pressOrigin = { x: e.clientX, y: e.clientY, ratio: r, insideLocators: (tr?.left?.length && r >= startRatio && r <= endRatio) };
+      pressOrigin = { x: e.clientX, y: e.clientY, ratio: r, insideLocators: (tr?.left?.length && rawR >= startRatio && rawR <= endRatio) };
 
       const nearLocatorHandle = tr?.left?.length && (Math.abs(px - sPx) <= 22 || Math.abs(px - ePx) <= 22);
       if (!nearLocatorHandle) {
@@ -1791,7 +1935,7 @@
       waveDrag = Math.abs(px - sPx) <= 22 ? 'START' : (Math.abs(px - ePx) <= 22 ? 'END' : 'PLAY');
       if (waveDrag === 'START') startRatio = Math.min(r, endRatio - 0.002);
       else if (waveDrag === 'END') endRatio = Math.max(r, startRatio + 0.002);
-      else playheadRatio = r;
+      else playheadRatio = rawR;
       updateSelectionLabels(); drawAllTrackWaveforms();
     });
 
@@ -1799,10 +1943,12 @@
       if (pressOrigin && Math.hypot(e.clientX - pressOrigin.x, e.clientY - pressOrigin.y) > 10) clearTimeout(longPressTimer);
       if (longPressTriggered || !waveDrag || selectedTrackId !== trackId) return;
       const tr = getSelectedTrack(); if (!tr?.left) return;
-      const rect = cnv.getBoundingClientRect(), r = viewXToRatio(((e.clientX - rect.left) / rect.width) * cnv.width, cnv.width);
+      const rect = cnv.getBoundingClientRect(), rawR = viewXToRatio(((e.clientX - rect.left) / rect.width) * cnv.width, cnv.width);
+      const durSec = tr.left.length / SAMPLE_RATE;
+      const r = snapRatioToBeatGrid(rawR, durSec);
       if (waveDrag === 'START') startRatio = Math.min(r, endRatio - 0.002);
       else if (waveDrag === 'END') endRatio = Math.max(r, startRatio + 0.002);
-      else playheadRatio = r;
+      else playheadRatio = rawR;
       updateSelectionLabels(); drawAllTrackWaveforms();
     });
 
@@ -1841,11 +1987,13 @@
     return eqOut;
   }
 
+  // --- LECTURE EN BOUCLE CONTINUE SANS COUPURE (Web Audio loopStart / loopEnd) ---
   let isPlaying = false, playSrc = null, pbCtx = null, rafId = null;
   function stopPlayback() {
     isPlaying = false; if (rafId) cancelAnimationFrame(rafId);
     try { playSrc?.stop(); } catch (_) {} pbCtx?.close().catch(() => {});
-    $('btnPlay').textContent = '▶ Écouter'; drawAllTrackWaveforms();
+    $('btnPlay').textContent = isBpmLoopEnabled ? '▶ Boucler' : '▶ Écouter';
+    drawAllTrackWaveforms();
   }
 
   $('btnPlay').addEventListener('click', async () => {
@@ -1856,12 +2004,44 @@
     pbCtx = new AC({ sampleRate: SAMPLE_RATE }); if (pbCtx.state === 'suspended') await pbCtx.resume();
     const buf = pbCtx.createBuffer(2, proc.left.length, SAMPLE_RATE);
     buf.getChannelData(0).set(proc.left); buf.getChannelData(1).set(proc.right);
-    const dur = buf.duration, inS = dur * startRatio, outS = dur * endRatio;
+
+    const dur = buf.duration;
+    const inS = dur * startRatio;
+    const outS = Math.max(inS + 0.05, dur * endRatio);
+    const loopSpan = outS - inS;
     const offS = (playheadRatio >= startRatio && playheadRatio < endRatio) ? playheadRatio * dur : inS;
-    playSrc = pbCtx.createBufferSource(); playSrc.buffer = buf; playSrc.connect(pbCtx.destination);
-    isPlaying = true; $('btnPlay').textContent = '⏸ Stop';
-    const t0 = pbCtx.currentTime; playSrc.start(0, offS, Math.max(0.05, outS - offS)); playSrc.onended = () => stopPlayback();
-    const tick = () => { if (!isPlaying) return; playheadRatio = Math.min(endRatio, (offS + (pbCtx.currentTime - t0)) / dur); drawAllTrackWaveforms(); rafId = requestAnimationFrame(tick); };
+
+    playSrc = pbCtx.createBufferSource();
+    playSrc.buffer = buf;
+    playSrc.connect(pbCtx.destination);
+
+    if (isBpmLoopEnabled) {
+      playSrc.loop = true;
+      playSrc.loopStart = inS;
+      playSrc.loopEnd = outS;
+      playSrc.start(0, offS);
+    } else {
+      playSrc.loop = false;
+      playSrc.start(0, offS, loopSpan);
+      playSrc.onended = () => stopPlayback();
+    }
+
+    isPlaying = true;
+    $('btnPlay').textContent = '⏸ Stop';
+    const t0 = pbCtx.currentTime;
+
+    const tick = () => {
+      if (!isPlaying) return;
+      const elapsed = pbCtx.currentTime - t0;
+      if (isBpmLoopEnabled) {
+        const posInLoop = ((offS - inS) + elapsed) % loopSpan;
+        playheadRatio = (inS + posInLoop) / dur;
+      } else {
+        playheadRatio = Math.min(endRatio, (offS + elapsed) / dur);
+      }
+      drawAllTrackWaveforms();
+      rafId = requestAnimationFrame(tick);
+    };
     rafId = requestAnimationFrame(tick);
   });
 
@@ -1906,7 +2086,7 @@
     } else await saveOrShareFile(encodeWavBlob(proc.left, proc.right), `${name}_${stamp}.wav`, false);
   });
 
-  renderTracksUI(); syncProQBar(); updateSelectionLabels(); drawEqGraph();
+  updateBpmLoopInfo(); renderTracksUI(); syncProQBar(); updateSelectionLabels(); drawEqGraph();
 })();
 </script>
 </body>
