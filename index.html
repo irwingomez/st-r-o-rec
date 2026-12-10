@@ -39,6 +39,8 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .badge {
     font-size: 12px;
@@ -70,26 +72,13 @@
     background: linear-gradient(90deg, var(--green) 0%, #ffd54f 78%, var(--red) 95%);
     transition: width 30ms linear;
   }
-  .gr-bar {
-    height: 8px;
-    background: #080a0d;
-    border-radius: 5px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    margin-top: 5px;
-  }
-  .gr-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #ff9100, var(--red));
-    transition: width 35ms linear;
-  }
   .controls-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     margin-top: 9px;
+    flex-wrap: wrap;
   }
   label.toggle {
     display: flex;
@@ -177,10 +166,23 @@
     touch-action: none;
   }
   #eqCanvas {
-    height: 290px;
+    height: 220px;
     cursor: crosshair;
   }
-  #waveCanvas { height: 110px; }
+  #waveCanvas { height: 120px; }
+  .zoom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 6px 0;
+    flex-wrap: wrap;
+  }
+  .zoom-btns {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
   .proq-bar {
     display: flex;
     flex-wrap: wrap;
@@ -209,38 +211,27 @@
     font-size: 11px;
     color: var(--muted);
     flex: 1;
-    min-width: 145px;
+    min-width: 140px;
   }
   .thresh-inline input[type="range"] {
     margin: 0;
     flex: 1;
   }
-  .limiter-box {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    margin-top: 10px;
-  }
-  .limiter-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .gr-readout {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--orange);
-    font-variant-numeric: tabular-nums;
+  .auto-out-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(255, 202, 40, 0.1);
+    border: 1px solid rgba(255, 202, 40, 0.3);
+    border-radius: 8px;
+    padding: 5px 8px;
   }
   .meta-line {
     display: flex;
     justify-content: space-between;
     font-size: 12px;
     color: var(--muted);
-    margin: 6px 0;
+    margin: 4px 0;
   }
   .filename {
     font-weight: 700;
@@ -275,7 +266,47 @@
     white-space: nowrap;
   }
   .take-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 6px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.35; margin-top: 6px; }
+
+  /* --- POP-UP EQ PAYSAGE --- */
+  .eq-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 10, 0.92);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  .eq-modal-backdrop.open {
+    display: flex;
+  }
+  .eq-modal-sheet {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 980px;
+    max-height: 96vh;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow: auto;
+  }
+  .eq-modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #eqModalCanvas {
+    width: 100%;
+    height: 310px;
+    cursor: crosshair;
+  }
 </style>
 </head>
 <body>
@@ -305,11 +336,12 @@
     </div>
   </div>
 
-  <!-- 2. GRAPHE INTERACTIF FAÇON FABFILTER PRO-Q 3 + LIMITEUR DE SORTIE -->
+  <!-- 2. EQ PRO-Q 3 + POP-UP PAYSAGE + SORTIE AUTO (-0.1 dB / 3 dB GR) -->
   <div class="card">
     <div class="header" style="margin-bottom:6px;">
-      <span class="badge">PRO-Q 3 • GRAPHE TACTILE</span>
-      <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge">PRO-Q 3 • GRAPHE EQ</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="btnOpenLandscapeEq" class="mini-btn" style="background:#1b395e; border-color:#2d5c96;">⛶ Pop-up Paysage</button>
         <label class="toggle">
           <input type="checkbox" id="eqActiveToggle" checked>
           <span>EQ On</span>
@@ -318,50 +350,45 @@
       </div>
     </div>
 
-    <canvas id="eqCanvas" width="760" height="290"></canvas>
+    <!-- Conteneur hôte du graphe EQ (déplacé dans le pop-up quand ouvert) -->
+    <div id="eqMountPoint">
+      <div id="eqWorkspace">
+        <canvas id="eqCanvas" width="840" height="260"></canvas>
 
-    <!-- Barre du point sélectionné -->
-    <div class="proq-bar" id="proqBar">
-      <span id="selBandBadge" style="font-size:12px; font-weight:800; color:#00e5ff;">#1</span>
-      <select id="bandTypeSelect">
-        <option value="peaking">Bell</option>
-        <option value="lowshelf">Low Shelf</option>
-        <option value="highshelf">High Shelf</option>
-        <option value="highpass">Low Cut</option>
-        <option value="lowpass">High Cut</option>
-        <option value="notch">Notch</option>
-      </select>
-      <button id="btnSoloBand" class="mini-btn">🎧 Solo</button>
-      <button id="btnToggleBand" class="mini-btn">On</button>
-      <button id="btnDelBand" class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;">✕</button>
+        <div class="proq-bar" id="proqBar">
+          <span id="selBandBadge" style="font-size:12px; font-weight:800; color:#00e5ff;">#1</span>
+          <select id="bandTypeSelect">
+            <option value="peaking">Bell</option>
+            <option value="lowshelf">Low Shelf</option>
+            <option value="highshelf">High Shelf</option>
+            <option value="highpass">Low Cut</option>
+            <option value="lowpass">High Cut</option>
+            <option value="notch">Notch</option>
+          </select>
+          <button id="btnSoloBand" class="mini-btn">🎧 Solo</button>
+          <button id="btnToggleBand" class="mini-btn">On</button>
+          <button id="btnDelBand" class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;">✕</button>
 
-      <div class="thresh-inline">
-        <span>Seuil Dyn:</span>
-        <input type="range" id="slDynThresh" min="-48" max="-2" step="1" value="-20">
-        <span id="lblDynThresh" style="font-weight:700; color:var(--text); min-width:42px;">-20 dB</span>
+          <div class="thresh-inline">
+            <span>Seuil Dyn:</span>
+            <input type="range" id="slDynThresh" min="-48" max="-2" step="1" value="-20">
+            <span id="lblDynThresh" style="font-weight:700; color:var(--text); min-width:42px;">-20 dB</span>
+          </div>
+        </div>
+
+        <div class="hint">
+          <b>Double-tap</b> pour créer un point • <b>Glisse</b> pour Hz/dB • <b>Poignées &lt; &gt;</b> ou <b>pince à 2 doigts</b> pour le <b>Q</b> • <b>Anneau vertical</b> pour la <b>Dyn</b>.
+        </div>
       </div>
     </div>
 
-    <div class="hint">
-      <b>Double-tap / double-clic</b> sur la courbe pour ajouter autant de points que tu veux • <b>Glisse</b> un point (Hz/dB), les poignées <b>&lt; &gt;</b> ou <b>pince à 2 doigts</b> pour le <b>Q</b>, et l'anneau vertical pour la <b>Dyn</b>.
-    </div>
-
-    <!-- Limiteur de sortie / export réglable + réduction de gain (GR) -->
-    <div class="limiter-box">
-      <div class="limiter-top">
-        <label class="toggle">
-          <input type="checkbox" id="outLimiterToggle" checked>
-          <span>Limiteur sortie / export</span>
-        </label>
-        <span id="limiterCeilingLbl" style="font-size:12px; font-weight:700; color:var(--text);">Plafond: -1.5 dB</span>
-        <span id="outGrText" class="gr-readout">GR: 0.0 dB (max 0.0 dB)</span>
-      </div>
-      <input type="range" id="limiterCeilingSlider" min="-9" max="0" step="0.5" value="-1.5">
-      <div class="gr-bar"><div class="gr-fill" id="outGrBar"></div></div>
+    <div class="controls-row">
+      <span class="auto-out-pill">Sortie & Export auto : -0.1 dB • max 3.0 dB GR</span>
+      <span id="outGrInfo" class="status" style="font-weight:700; color:var(--orange);">GR max: 0.0 dB</span>
     </div>
   </div>
 
-  <!-- 3. LECTURE / DÉCOUPE / EXPORT -->
+  <!-- 3. LECTURE / ZOOM CUES / DÉCOUPE / EXPORT -->
   <div class="card">
     <div class="filename" id="currentFileLabel">Aucune prise chargée</div>
     <div class="meta-line">
@@ -369,7 +396,17 @@
       <span id="durationLabel">Durée: 0.0s</span>
     </div>
 
-    <canvas id="waveCanvas" width="760" height="110"></canvas>
+    <div class="zoom-bar">
+      <span id="zoomInfoLabel" style="font-size:11px; color:var(--muted);">Zoom: 1.0x (0% – 100%)</span>
+      <div class="zoom-btns">
+        <button id="btnZoomOut" class="mini-btn" disabled>🔍 -</button>
+        <button id="btnZoomIn" class="mini-btn" disabled>🔍 +</button>
+        <button id="btnZoomReset" class="mini-btn" disabled>100%</button>
+      </div>
+    </div>
+
+    <canvas id="waveCanvas" width="840" height="120"></canvas>
+    <input type="range" id="waveScrollSlider" min="0" max="1000" step="1" value="0" disabled>
 
     <div class="grid-2">
       <button id="btnPlay" disabled>▶ Écouter sélection</button>
@@ -377,8 +414,8 @@
     </div>
 
     <div class="grid-2">
-      <button id="btnExportWav" class="btn-wav" disabled>⬇ WAV (44.1k)</button>
-      <button id="btnExportMp3" class="btn-mp3" disabled>⬇ MP3 (320k)</button>
+      <button id="btnExportWav" class="btn-wav" disabled>⬇ WAV (-0.1 dB)</button>
+      <button id="btnExportMp3" class="btn-mp3" disabled>⬇ MP3 (-0.1 dB)</button>
     </div>
   </div>
 
@@ -391,12 +428,25 @@
     <div class="takes-list" id="takesList"></div>
   </div>
 
+  <!-- POP-UP EQ PAYSAGE -->
+  <div class="eq-modal-backdrop" id="eqModalBackdrop">
+    <div class="eq-modal-sheet">
+      <div class="eq-modal-top">
+        <span class="badge">PRO-Q 3 • VUE PAYSAGE PRÉCISION</span>
+        <button id="btnCloseLandscapeEq" class="mini-btn" style="background:#7f1d1d; border-color:#b91c1c;">✕ Fermer le pop-up</button>
+      </div>
+      <div id="eqModalMountPoint"></div>
+    </div>
+  </div>
+
 <script>
 (() => {
   const SAMPLE_RATE = 44100;
   const MIN_FREQ = 20;
   const MAX_FREQ = 20000;
   const MAX_DB = 18;
+  const AUTO_CEILING_DB = -0.1;
+  const AUTO_MAX_GR_DB = 3.0;
   const BAND_COLORS = [
     '#00e5ff', '#ff7a00', '#00e676', '#e040fb', '#ffea00',
     '#448aff', '#ff5252', '#69f0ae', '#ff80ab', '#64ffda',
@@ -419,15 +469,17 @@
   let activeTake = null;
   let takesHistory = [];
 
+  // Cues IN / OUT et zoom horizontal sur la forme d'onde
   let startRatio = 0.0;
   let endRatio = 1.0;
   let playheadRatio = 0.0;
+  let viewStartRatio = 0.0;
+  let viewSpanRatio = 1.0; // 1.0 = vue complète, 0.1 = zoom 10x
+
   let isPlaying = false;
   let playSource = null;
   let playAnalyser = null;
   let playSpectrum = null;
-  let playGrFrames = null;
-  let playPeakGrDb = 0;
   let playStartTime = 0;
   let playStartOffsetSec = 0;
   let playEndSec = 0;
@@ -458,15 +510,18 @@
   const vuR = $('vuR');
   const peakLText = $('peakLText');
   const peakRText = $('peakRText');
-  const outGrBar = $('outGrBar');
-  const outGrText = $('outGrText');
-  const outLimiterToggle = $('outLimiterToggle');
-  const limiterCeilingSlider = $('limiterCeilingSlider');
-  const limiterCeilingLbl = $('limiterCeilingLbl');
+  const outGrInfo = $('outGrInfo');
   const eqActiveToggle = $('eqActiveToggle');
   const btnResetEq = $('btnResetEq');
   const gainSlider = $('gainSlider');
   const gainLabel = $('gainLabel');
+
+  const eqWorkspace = $('eqWorkspace');
+  const eqMountPoint = $('eqMountPoint');
+  const eqModalBackdrop = $('eqModalBackdrop');
+  const eqModalMountPoint = $('eqModalMountPoint');
+  const btnOpenLandscapeEq = $('btnOpenLandscapeEq');
+  const btnCloseLandscapeEq = $('btnCloseLandscapeEq');
 
   const eqCanvas = $('eqCanvas');
   const eqCtx = eqCanvas.getContext('2d');
@@ -480,6 +535,12 @@
 
   const waveCanvas = $('waveCanvas');
   const ctx2d = waveCanvas.getContext('2d');
+  const waveScrollSlider = $('waveScrollSlider');
+  const zoomInfoLabel = $('zoomInfoLabel');
+  const btnZoomIn = $('btnZoomIn');
+  const btnZoomOut = $('btnZoomOut');
+  const btnZoomReset = $('btnZoomReset');
+
   const btnPlay = $('btnPlay');
   const btnCut = $('btnCut');
   const btnExportWav = $('btnExportWav');
@@ -494,18 +555,29 @@
     gainLabel.textContent = `Gain entrée: +${gainSlider.value} dB`;
   });
 
-  function updateLimiterCeilingLabel() {
-    const val = Number(limiterCeilingSlider.value);
-    limiterCeilingLbl.textContent = `Plafond: ${val.toFixed(1)} dB`;
-  }
-  limiterCeilingSlider.addEventListener('input', () => {
-    updateLimiterCeilingLabel();
-    if (!isPlaying) {
-      outGrText.textContent = 'GR: 0.0 dB (max 0.0 dB)';
-      outGrBar.style.width = '0%';
+  // --- POP-UP PAYSAGE EQ ---
+  function openLandscapeModal() {
+    eqModalMountPoint.appendChild(eqWorkspace);
+    eqCanvas.style.height = '270px';
+    eqModalBackdrop.classList.add('open');
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
     }
-  });
-  updateLimiterCeilingLabel();
+    drawEqGraph();
+  }
+
+  function closeLandscapeModal() {
+    eqModalBackdrop.classList.remove('open');
+    eqMountPoint.appendChild(eqWorkspace);
+    eqCanvas.style.height = '220px';
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (_) {}
+    }
+    drawEqGraph();
+  }
+
+  btnOpenLandscapeEq.addEventListener('click', openLandscapeModal);
+  btnCloseLandscapeEq.addEventListener('click', closeLandscapeModal);
 
   function dbToLinear(db) { return Math.pow(10, db / 20); }
   function linearToDb(v) { return v <= 1e-6 ? -120 : 20 * Math.log10(v); }
@@ -678,15 +750,13 @@
     return curve;
   }
 
-  // Retourne aussi grFrames (réduction en dB par bloc de 1024 échantillons) et peakGrDb
+  // Traitement automatique de sortie/export : plafond -0.1 dB avec max 3.0 dB de GR (compression douce)
   function processOutputBuffer(leftSrc, rightSrc, startIdx = 0, endIdx = leftSrc.length) {
     let L = leftSrc.slice(startIdx, endIdx);
     let R = rightSrc.slice(startIdx, endIdx);
-    const grStep = 1024;
-    const grFrames = new Float32Array(Math.ceil(Math.max(1, L.length) / grStep));
     let peakGrDb = 0;
 
-    if (L.length === 0) return { left: L, right: R, grFrames, peakGrDb };
+    if (L.length === 0) return { left: L, right: R, peakGrDb };
 
     if (soloBandId !== null) {
       const sb = bands.find(b => b.id === soloBandId);
@@ -738,28 +808,31 @@
       }
     }
 
-    if (outLimiterToggle.checked) {
-      const ceilingDb = Number(limiterCeilingSlider.value);
-      const ceilingLin = dbToLinear(ceilingDb);
-      const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.1));
-      let env = 0;
+    // Compression légère / limitation automatique ciblant ~3 dB de GR max et plafond -0.1 dB
+    const ceilingLin = dbToLinear(AUTO_CEILING_DB);
+    // Le seuil de déclenchement est placé 3 dB sous le plafond pour favoriser une compression douce jusqu'à ~3 dB GR
+    const kneeStartLin = dbToLinear(AUTO_CEILING_DB - AUTO_MAX_GR_DB);
+    const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.12));
+    let env = 0;
 
-      for (let i = 0; i < L.length; i++) {
-        const peak = Math.max(Math.abs(L[i]), Math.abs(R[i]));
-        if (peak > env) env = peak;
-        else env = env * releaseCoeff + peak * (1 - releaseCoeff);
+    for (let i = 0; i < L.length; i++) {
+      const peak = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+      if (peak > env) env = peak;
+      else env = env * releaseCoeff + peak * (1 - releaseCoeff);
 
-        let grDb = 0;
-        if (env > ceilingLin && env > 1e-7) {
-          const gr = ceilingLin / env;
-          L[i] *= gr;
-          R[i] *= gr;
-          grDb = Math.max(0, Math.abs(linearToDb(gr)));
-          if (grDb > peakGrDb) peakGrDb = grDb;
+      if (env > kneeStartLin && env > 1e-7) {
+        const overDb = Math.max(0, linearToDb(env) - (AUTO_CEILING_DB - AUTO_MAX_GR_DB));
+        // Ratio doux ~2.2:1 qui monte jusqu'à max 3.0 dB de réduction de gain
+        const grDb = Math.min(AUTO_MAX_GR_DB, overDb * 0.55);
+        let gainAfterComp = dbToLinear(-grDb);
+        const projectedLin = env * gainAfterComp;
+        if (projectedLin > ceilingLin) {
+          gainAfterComp = ceilingLin / env;
         }
-
-        const fIdx = Math.floor(i / grStep);
-        if (grDb > grFrames[fIdx]) grFrames[fIdx] = grDb;
+        L[i] *= gainAfterComp;
+        R[i] *= gainAfterComp;
+        const actualGr = Math.max(0, Math.abs(linearToDb(gainAfterComp)));
+        if (actualGr > peakGrDb) peakGrDb = actualGr;
       }
     }
 
@@ -767,12 +840,8 @@
       L[i] = Math.max(-1, Math.min(1, L[i]));
       R[i] = Math.max(-1, Math.min(1, R[i]));
     }
-    return { left: L, right: R, grFrames, peakGrDb };
-  }
-
-  function updateLimiterReadout(currentGrDb, maxGrDb) {
-    outGrText.textContent = `GR: ${currentGrDb.toFixed(1)} dB (max ${maxGrDb.toFixed(1)} dB)`;
-    outGrBar.style.width = `${Math.min(100, currentGrDb * 7)}%`;
+    outGrInfo.textContent = `GR max: ${peakGrDb.toFixed(1)} dB`;
+    return { left: L, right: R, peakGrDb };
   }
 
   function syncProQBar() {
@@ -1210,7 +1279,6 @@
       eqDragMode = 'NODE';
       eqDraggingBandId = closest.id;
     } else if (sel) {
-      // Un simple appui hors d'un point sélectionne/déplace le point actif sans en créer un par accident
       eqDragMode = 'NODE';
       eqDraggingBandId = sel.id;
       sel.freq = normToFreq(x / w);
@@ -1268,7 +1336,7 @@
     drawEqGraph();
   }, { passive: false });
 
-  // --- ENREGISTREMENT BRUT (GAIN D'ENTRÉE UNIQUEMENT, SANS LIMITEUR) ---
+  // --- ENREGISTREMENT BRUT ---
   function resetInputMeters() {
     vuL.style.width = '0%';
     vuR.style.width = '0%';
@@ -1449,7 +1517,7 @@
       name: `REC_${stamp}`,
       left,
       right,
-      peaks: computePeaks(left, right, 360)
+      peaks: computePeaks(left, right, 900)
     };
     takesHistory.unshift(take);
     renderTakesList();
@@ -1465,8 +1533,8 @@
     togglePause();
   });
 
-  // --- FORME D'ONDE / SÉLECTION / LECTURE / EXPORT ---
-  function computePeaks(left, right, bars = 360) {
+  // --- FORME D'ONDE / ZOOM CUES IN-OUT / LECTURE / EXPORT ---
+  function computePeaks(left, right, bars = 900) {
     const len = Math.min(left.length, right.length);
     if (len === 0) return new Float32Array(0);
     const out = new Float32Array(bars);
@@ -1486,6 +1554,53 @@
     return out;
   }
 
+  function updateZoomUI() {
+    const hasAudio = Boolean(activeTake && activeTake.left.length > 0);
+    btnZoomIn.disabled = !hasAudio || viewSpanRatio <= 0.025;
+    btnZoomOut.disabled = !hasAudio || viewSpanRatio >= 0.999;
+    btnZoomReset.disabled = !hasAudio || viewSpanRatio >= 0.999;
+
+    const maxStart = Math.max(0, 1 - viewSpanRatio);
+    viewStartRatio = Math.max(0, Math.min(maxStart, viewStartRatio));
+
+    if (maxStart <= 0.0001) {
+      waveScrollSlider.disabled = true;
+      waveScrollSlider.value = 0;
+    } else {
+      waveScrollSlider.disabled = !hasAudio;
+      waveScrollSlider.value = Math.round((viewStartRatio / maxStart) * 1000);
+    }
+
+    const zoomFactor = (1 / viewSpanRatio).toFixed(1);
+    const p1 = Math.round(viewStartRatio * 100);
+    const p2 = Math.round(Math.min(1, viewStartRatio + viewSpanRatio) * 100);
+    zoomInfoLabel.textContent = `Zoom: ${zoomFactor}x (${p1}% – ${p2}%)`;
+  }
+
+  function setZoom(newSpan, anchorRatio = 0.5) {
+    newSpan = Math.max(0.02, Math.min(1.0, newSpan));
+    const currentCenter = viewStartRatio + viewSpanRatio * anchorRatio;
+    viewSpanRatio = newSpan;
+    viewStartRatio = Math.max(0, Math.min(1 - viewSpanRatio, currentCenter - viewSpanRatio * anchorRatio));
+    updateZoomUI();
+    drawWaveform();
+  }
+
+  btnZoomIn.addEventListener('click', () => setZoom(viewSpanRatio * 0.5, 0.5));
+  btnZoomOut.addEventListener('click', () => setZoom(viewSpanRatio * 2.0, 0.5));
+  btnZoomReset.addEventListener('click', () => {
+    viewSpanRatio = 1.0;
+    viewStartRatio = 0.0;
+    updateZoomUI();
+    drawWaveform();
+  });
+
+  waveScrollSlider.addEventListener('input', () => {
+    const maxStart = Math.max(0, 1 - viewSpanRatio);
+    viewStartRatio = (Number(waveScrollSlider.value) / 1000) * maxStart;
+    drawWaveform();
+  });
+
   function stopPlayback() {
     isPlaying = false;
     if (rafId) cancelAnimationFrame(rafId);
@@ -1497,7 +1612,6 @@
     }
     playAnalyser = null;
     playSpectrum = null;
-    playGrFrames = null;
     btnPlay.textContent = '▶ Écouter sélection';
     drawWaveform();
     drawEqGraph();
@@ -1512,8 +1626,8 @@
     const dur = activeTake.left.length / SAMPLE_RATE;
     const inSec = dur * startRatio;
     const outSec = dur * endRatio;
-    selectionLabel.textContent = `IN: ${inSec.toFixed(1)}s → OUT: ${outSec.toFixed(1)}s`;
-    durationLabel.textContent = `Durée: ${dur.toFixed(1)}s`;
+    selectionLabel.textContent = `IN: ${inSec.toFixed(2)}s → OUT: ${outSec.toFixed(2)}s`;
+    durationLabel.textContent = `Durée: ${dur.toFixed(2)}s`;
   }
 
   function setActiveTake(take) {
@@ -1522,12 +1636,15 @@
     startRatio = 0.0;
     endRatio = 1.0;
     playheadRatio = 0.0;
+    viewStartRatio = 0.0;
+    viewSpanRatio = 1.0;
     currentFileLabel.textContent = take ? take.name : 'Aucune prise chargée';
     const hasAudio = Boolean(take && take.left.length > 0);
     btnPlay.disabled = !hasAudio;
     btnCut.disabled = !hasAudio;
     btnExportWav.disabled = !hasAudio;
     btnExportMp3.disabled = !hasAudio;
+    updateZoomUI();
     updateSelectionLabels();
     drawWaveform();
   }
@@ -1562,6 +1679,14 @@
     else if (act === 'wav') exportWav(take);
     else if (act === 'mp3') exportMp3(take);
   });
+
+  function ratioToViewX(r, w) {
+    return ((r - viewStartRatio) / Math.max(0.0001, viewSpanRatio)) * w;
+  }
+  function viewXToRatio(px, w) {
+    const localT = Math.max(0, Math.min(1, px / Math.max(1, w)));
+    return Math.max(0, Math.min(1, viewStartRatio + localT * viewSpanRatio));
+  }
 
   function drawLiveWaveform() {
     const w = waveCanvas.width;
@@ -1600,25 +1725,30 @@
 
     if (!activeTake || !activeTake.peaks.length) return;
 
-    const startX = startRatio * w;
-    const endX = endRatio * w;
+    const startX = ratioToViewX(startRatio, w);
+    const endX = ratioToViewX(endRatio, w);
 
     ctx2d.fillStyle = 'rgba(0, 230, 118, 0.14)';
     ctx2d.fillRect(startX, 0, Math.max(0, endX - startX), h);
 
     const peaks = activeTake.peaks;
     const count = peaks.length;
+    const iStart = Math.max(0, Math.floor(viewStartRatio * count));
+    const iEnd = Math.min(count - 1, Math.ceil((viewStartRatio + viewSpanRatio) * count));
+
     ctx2d.lineWidth = 2;
-    for (let i = 0; i < count; i++) {
-      const x = (i / Math.max(1, count - 1)) * w;
+    for (let i = iStart; i <= iEnd; i++) {
+      const r = i / Math.max(1, count - 1);
+      const x = ratioToViewX(r, w);
       const amp = peaks[i] * (h * 0.45);
-      ctx2d.strokeStyle = (x >= startX && x <= endX) ? '#00e5ff' : '#3b4252';
+      ctx2d.strokeStyle = (r >= startRatio && r <= endRatio) ? '#00e5ff' : '#3b4252';
       ctx2d.beginPath();
       ctx2d.moveTo(x, mid - amp);
       ctx2d.lineTo(x, mid + amp);
       ctx2d.stroke();
     }
 
+    // Cues IN / OUT
     ctx2d.strokeStyle = '#ff7a00';
     ctx2d.lineWidth = 3;
     ctx2d.beginPath();
@@ -1628,7 +1758,15 @@
     ctx2d.lineTo(endX, h);
     ctx2d.stroke();
 
-    const playX = playheadRatio * w;
+    ctx2d.font = 'bold 11px system-ui, sans-serif';
+    ctx2d.fillStyle = '#ff7a00';
+    ctx2d.textAlign = 'left';
+    ctx2d.fillText('IN', Math.min(w - 22, Math.max(4, startX + 4)), 14);
+    ctx2d.textAlign = 'right';
+    ctx2d.fillText('OUT', Math.max(24, Math.min(w - 4, endX - 4)), 14);
+
+    // Tête de lecture
+    const playX = ratioToViewX(playheadRatio, w);
     ctx2d.strokeStyle = '#ffffff';
     ctx2d.lineWidth = 2;
     ctx2d.beginPath();
@@ -1637,28 +1775,28 @@
     ctx2d.stroke();
   }
 
-  function getWaveRatio(clientX) {
+  function getWaveRatioFromClientX(clientX) {
     const rect = waveCanvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    return Math.max(0, Math.min(1, x / Math.max(1, rect.width)));
+    const px = ((clientX - rect.left) / Math.max(1, rect.width)) * waveCanvas.width;
+    return viewXToRatio(px, waveCanvas.width);
   }
 
   waveCanvas.addEventListener('pointerdown', e => {
     if (!activeTake || isRecording) return;
     waveCanvas.setPointerCapture(e.pointerId);
     const rect = waveCanvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const startPx = startRatio * rect.width;
-    const endPx = endRatio * rect.width;
-    const slop = 20;
+    const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * waveCanvas.width;
+    const startPx = ratioToViewX(startRatio, waveCanvas.width);
+    const endPx = ratioToViewX(endRatio, waveCanvas.width);
+    const slop = 28;
 
-    if (Math.abs(x - startPx) <= slop) waveDragMode = 'START';
-    else if (Math.abs(x - endPx) <= slop) waveDragMode = 'END';
+    if (Math.abs(px - startPx) <= slop) waveDragMode = 'START';
+    else if (Math.abs(px - endPx) <= slop) waveDragMode = 'END';
     else waveDragMode = 'PLAYHEAD';
 
-    const ratio = getWaveRatio(e.clientX);
-    if (waveDragMode === 'START') startRatio = Math.min(ratio, endRatio - 0.01);
-    else if (waveDragMode === 'END') endRatio = Math.max(ratio, startRatio + 0.01);
+    const ratio = getWaveRatioFromClientX(e.clientX);
+    if (waveDragMode === 'START') startRatio = Math.min(ratio, endRatio - 0.002);
+    else if (waveDragMode === 'END') endRatio = Math.max(ratio, startRatio + 0.002);
     else playheadRatio = ratio;
     updateSelectionLabels();
     drawWaveform();
@@ -1666,12 +1804,12 @@
 
   waveCanvas.addEventListener('pointermove', e => {
     if (!waveDragMode || !activeTake) return;
-    const ratio = getWaveRatio(e.clientX);
+    const ratio = getWaveRatioFromClientX(e.clientX);
     if (waveDragMode === 'START') {
-      startRatio = Math.min(ratio, endRatio - 0.01);
+      startRatio = Math.min(ratio, endRatio - 0.002);
       if (playheadRatio < startRatio) playheadRatio = startRatio;
     } else if (waveDragMode === 'END') {
-      endRatio = Math.max(ratio, startRatio + 0.01);
+      endRatio = Math.max(ratio, startRatio + 0.002);
       if (playheadRatio > endRatio) playheadRatio = endRatio;
     } else {
       playheadRatio = ratio;
@@ -1689,11 +1827,8 @@
       stopPlayback();
       return;
     }
-    statusText.textContent = 'Calcul EQ Pro-Q 3 & limiteur sortie...';
+    statusText.textContent = 'Traitement EQ + comp auto (-0.1 dB / 3dB GR)...';
     const processed = processOutputBuffer(activeTake.left, activeTake.right);
-    playGrFrames = processed.grFrames;
-    playPeakGrDb = processed.peakGrDb;
-    updateLimiterReadout(0, playPeakGrDb);
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     const pbCtx = new AudioContextClass({ sampleRate: SAMPLE_RATE });
@@ -1741,13 +1876,6 @@
       const elapsed = pbCtx.currentTime - playStartTime;
       const curSec = Math.min(playEndSec, playStartOffsetSec + elapsed);
       playheadRatio = curSec / Math.max(0.001, dur);
-
-      if (playGrFrames && playGrFrames.length > 0) {
-        const samplePos = Math.floor(curSec * SAMPLE_RATE);
-        const fIdx = Math.min(playGrFrames.length - 1, Math.max(0, Math.floor(samplePos / 1024)));
-        updateLimiterReadout(playGrFrames[fIdx], playPeakGrDb);
-      }
-
       drawWaveform();
       drawEqGraph();
       if (curSec < playEndSec) rafId = requestAnimationFrame(tick);
@@ -1767,18 +1895,17 @@
 
     const processed = processOutputBuffer(activeTake.left, activeTake.right, sIdx, eIdx);
     soloBandId = prevSolo;
-    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     const cutTake = {
       name: `${activeTake.name}_cut`,
       left: processed.left,
       right: processed.right,
-      peaks: computePeaks(processed.left, processed.right, 360)
+      peaks: computePeaks(processed.left, processed.right, 900)
     };
     takesHistory.unshift(cutTake);
     renderTakesList();
     setActiveTake(cutTake);
-    statusText.textContent = `Sélection coupée (GR max ${processed.peakGrDb.toFixed(1)} dB)`;
+    statusText.textContent = 'Sélection coupée (-0.1 dB / 3dB GR)';
   });
 
   function encodeWavBlob(left, right) {
@@ -1843,24 +1970,22 @@
   }
 
   function exportWav(take) {
-    statusText.textContent = 'Export WAV (EQ + limiteur sortie)...';
+    statusText.textContent = 'Export WAV (-0.1 dB / 3dB GR)...';
     const prevSolo = soloBandId;
     soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
     soloBandId = prevSolo;
-    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     const blob = encodeWavBlob(processed.left, processed.right);
     shareOrDownload(blob, `${take.name}.wav`);
   }
 
   async function exportMp3(take) {
-    statusText.textContent = 'Préparation MP3 320 kbps...';
+    statusText.textContent = 'Préparation MP3 320 kbps (-0.1 dB)...';
     const prevSolo = soloBandId;
     soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
     soloBandId = prevSolo;
-    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     if (!window.lamejs) {
       await new Promise(resolve => {
@@ -1906,6 +2031,7 @@
   btnExportMp3.addEventListener('click', () => { if (activeTake) exportMp3(activeTake); });
 
   syncProQBar();
+  updateZoomUI();
   drawEqGraph();
   drawWaveform();
 })();
