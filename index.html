@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>StereoRec 44.1</title>
+<title>StereoRec 44.1 • Pro-Q EQ</title>
 <style>
   :root {
-    --bg: #111317;
-    --panel: #191c22;
-    --panel-2: #20252e;
+    --bg: #0f1115;
+    --panel: #171a20;
+    --panel-2: #1f242d;
     --text: #eef1f5;
     --muted: #9aa3b2;
     --accent: #00e5ff;
+    --gold: #ffca28;
     --green: #00e676;
     --orange: #ff7a00;
     --amber: #ffb300;
     --red: #e53935;
-    --border: #2c323d;
+    --border: #2b313d;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 14px;
+    padding: 12px;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
@@ -30,14 +31,14 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
   }
   .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .badge {
     font-size: 12px;
@@ -54,11 +55,11 @@
     justify-content: space-between;
     font-size: 12px;
     color: var(--muted);
-    margin: 6px 0 3px;
+    margin: 5px 0 3px;
   }
   .vu-track {
-    height: 10px;
-    background: #0b0d10;
+    height: 9px;
+    background: #090b0e;
     border-radius: 6px;
     overflow: hidden;
     border: 1px solid var(--border);
@@ -71,7 +72,7 @@
   }
   .gr-bar {
     height: 5px;
-    background: #0b0d10;
+    background: #090b0e;
     border-radius: 4px;
     overflow: hidden;
     margin-top: 6px;
@@ -86,20 +87,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 10px;
   }
   label.toggle {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
+    gap: 7px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
   input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     accent-color: var(--orange);
   }
   input[type="range"] {
@@ -107,11 +108,20 @@
     accent-color: var(--accent);
     margin: 4px 0 6px;
   }
+  select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
   button {
     border: none;
     border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
+    padding: 11px 12px;
+    font-size: 13px;
     font-weight: 700;
     color: #fff;
     cursor: pointer;
@@ -124,11 +134,11 @@
     display: grid;
     grid-template-columns: 1.5fr 1fr;
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .btn-rec {
     width: 100%;
-    height: 56px;
+    height: 54px;
     font-size: 16px;
     background: var(--red);
     border: none;
@@ -139,7 +149,7 @@
   }
   .btn-pause {
     width: 100%;
-    height: 56px;
+    height: 54px;
     font-size: 14px;
     background: #374151;
     border: 1px solid var(--border);
@@ -147,7 +157,6 @@
   .btn-pause.paused {
     background: #b26a00;
     border-color: var(--amber);
-    color: #fff;
   }
   .grid-2 {
     display: grid;
@@ -160,12 +169,77 @@
   .btn-mp3 { background: #00967c; border: none; }
   canvas {
     width: 100%;
-    height: 124px;
     display: block;
-    background: #0c0e12;
+    background: #0a0c10;
     border-radius: 8px;
     border: 1px solid var(--border);
     touch-action: none;
+  }
+  #eqCanvas { height: 210px; }
+  #waveCanvas { height: 118px; }
+  .band-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 9px 0 8px;
+    align-items: center;
+  }
+  .pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.25);
+  }
+  .pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .eq-inspector {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 6px;
+  }
+  .inspector-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+    border-radius: 7px;
+  }
+  .mini-btn.solo-on {
+    background: #d97706;
+    border-color: #fbbf24;
+  }
+  .eq-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .mini-ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
   }
   .meta-line {
     display: flex;
@@ -207,42 +281,12 @@
     white-space: nowrap;
   }
   .take-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .take-btn { padding: 6px 9px; font-size: 11px; border-radius: 7px; }
-  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 8px; }
-  .band-box {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    margin-top: 10px;
-  }
-  .band-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 6px;
-  }
-  .band-dyn {
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .band-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-  }
-  .mini-ctrl label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--muted);
-  }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 7px; }
 </style>
 </head>
 <body>
 
+  <!-- 1. CAPTATION BRUTE -->
   <div class="card">
     <div class="header">
       <span class="badge">STÉRÉO REC • 44 100 Hz</span>
@@ -267,82 +311,78 @@
     </div>
   </div>
 
+  <!-- 2. EQ PARAMÉTRIQUE & DYNAMIQUE FAÇON PRO-Q 3 -->
   <div class="card">
     <div class="header" style="margin-bottom:6px;">
-      <span class="badge">EQ DYNAMIQUE (STYLE PRO-Q 3)</span>
-      <label class="toggle" style="font-size:12px;">
-        <input type="checkbox" id="dynEqToggle" checked>
-        <span>Actif</span>
-      </label>
-    </div>
-    <div class="hint" style="margin-top:0; margin-bottom:6px;">
-      Calme les pics récurrents dans chaque bande sans toucher au signal quand il est sous le seuil.
-    </div>
-
-    <!-- Bande LOW -->
-    <div class="band-box">
-      <div class="band-head">
-        <span>LOW (Grave / Bas-médium)</span>
-        <span class="band-dyn" id="dynLowVal">0.0 dB</span>
-      </div>
-      <div class="band-grid">
-        <div class="mini-ctrl">
-          <label><span>Freq</span><span id="lowFreqLbl">80 Hz</span></label>
-          <input type="range" id="lowFreq" min="40" max="300" step="5" value="80">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Seuil</span><span id="lowThreshLbl">-18 dB</span></label>
-          <input type="range" id="lowThresh" min="-42" max="-3" step="1" value="-18">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Calme max</span><span id="lowRangeLbl">-8 dB</span></label>
-          <input type="range" id="lowRange" min="-18" max="0" step="1" value="-8">
-        </div>
+      <span class="badge">PRO-Q PARAMETRIC & DYNAMIC EQ</span>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <label class="toggle">
+          <input type="checkbox" id="eqActiveToggle" checked>
+          <span>EQ On</span>
+        </label>
+        <button id="btnAddBand" class="mini-btn" style="background:#1e3a5f; border-color:#2b5891;">+ Bande</button>
       </div>
     </div>
 
-    <!-- Bande MID -->
-    <div class="band-box">
-      <div class="band-head">
-        <span>MID (Médium / Dureté)</span>
-        <span class="band-dyn" id="dynMidVal">0.0 dB</span>
+    <canvas id="eqCanvas" width="720" height="210"></canvas>
+
+    <div class="band-pills" id="bandPills"></div>
+
+    <div class="eq-inspector" id="eqInspector">
+      <div class="inspector-top">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="selBandBadge" style="font-size:12px; font-weight:800;">Bande 1</span>
+          <select id="bandTypeSelect">
+            <option value="peaking">Bell (Cloche)</option>
+            <option value="lowshelf">Low Shelf</option>
+            <option value="highshelf">High Shelf</option>
+            <option value="highpass">Low Cut (HPF)</option>
+            <option value="lowpass">High Cut (LPF)</option>
+            <option value="notch">Notch</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="btnSoloBand" class="mini-btn">🎧 Solo</button>
+          <button id="btnToggleBand" class="mini-btn">On/Off</button>
+          <button id="btnDelBand" class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;">✕</button>
+        </div>
       </div>
-      <div class="band-grid">
+
+      <div class="eq-sliders">
         <div class="mini-ctrl">
-          <label><span>Freq</span><span id="midFreqLbl">500 Hz</span></label>
-          <input type="range" id="midFreq" min="250" max="2500" step="25" value="500">
+          <label><span>Fréquence</span><span id="lblFreq">80 Hz</span></label>
+          <input type="range" id="slFreq" min="0" max="1000" step="1" value="200">
         </div>
         <div class="mini-ctrl">
-          <label><span>Seuil</span><span id="midThreshLbl">-18 dB</span></label>
-          <input type="range" id="midThresh" min="-42" max="-3" step="1" value="-18">
+          <label><span>Gain Statique</span><span id="lblGain">0.0 dB</span></label>
+          <input type="range" id="slGain" min="-18" max="18" step="0.5" value="0">
         </div>
         <div class="mini-ctrl">
-          <label><span>Calme max</span><span id="midRangeLbl">-6 dB</span></label>
-          <input type="range" id="midRange" min="-18" max="0" step="1" value="-6">
+          <label><span>Q (Largeur)</span><span id="lblQ">1.20</span></label>
+          <input type="range" id="slQ" min="0.2" max="12" step="0.05" value="1.2">
+        </div>
+      </div>
+
+      <div class="eq-sliders" style="margin-top:4px; border-top:1px solid var(--border); padding-top:8px;">
+        <div class="mini-ctrl">
+          <label><span>Dyn Range</span><span id="lblDynRange">-6.0 dB</span></label>
+          <input type="range" id="slDynRange" min="-18" max="12" step="0.5" value="-6">
+        </div>
+        <div class="mini-ctrl">
+          <label><span>Dyn Seuil</span><span id="lblDynThresh">-20 dB</span></label>
+          <input type="range" id="slDynThresh" min="-48" max="-2" step="1" value="-20">
+        </div>
+        <div class="mini-ctrl">
+          <label><span>Action Dyn</span><span id="lblDynMeter" style="color:var(--accent);">0.0 dB</span></label>
+          <div class="gr-bar" style="margin-top:9px; height:8px;">
+            <div class="gr-fill" id="bandDynBar" style="background:var(--accent);"></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Bande HIGH -->
-    <div class="band-box">
-      <div class="band-head">
-        <span>HIGH (Aigu / Sifflantes)</span>
-        <span class="band-dyn" id="dynHighVal">0.0 dB</span>
-      </div>
-      <div class="band-grid">
-        <div class="mini-ctrl">
-          <label><span>Freq</span><span id="highFreqLbl">4500 Hz</span></label>
-          <input type="range" id="highFreq" min="1800" max="12000" step="100" value="4500">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Seuil</span><span id="highThreshLbl">-18 dB</span></label>
-          <input type="range" id="highThresh" min="-42" max="-3" step="1" value="-18">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Calme max</span><span id="highRangeLbl">-6 dB</span></label>
-          <input type="range" id="highRange" min="-18" max="0" step="1" value="-6">
-        </div>
-      </div>
+    <div class="hint">
+      Glisse un point sur le graphe pour régler <b>Fréquence & Gain</b> • Pince à 2 doigts (ou molette) pour le <b>Q</b> • <b>Solo</b> pour isoler la fréquence.
     </div>
 
     <div class="controls-row">
@@ -355,6 +395,7 @@
     <div class="gr-bar"><div class="gr-fill" id="outGrBar"></div></div>
   </div>
 
+  <!-- 3. LECTURE / DÉCOUPE / EXPORT -->
   <div class="card">
     <div class="filename" id="currentFileLabel">Aucune prise chargée</div>
     <div class="meta-line">
@@ -362,7 +403,7 @@
       <span id="durationLabel">Durée: 0.0s</span>
     </div>
 
-    <canvas id="waveCanvas" width="700" height="124"></canvas>
+    <canvas id="waveCanvas" width="720" height="118"></canvas>
 
     <div class="grid-2">
       <button id="btnPlay" disabled>▶ Écouter sélection</button>
@@ -373,12 +414,9 @@
       <button id="btnExportWav" class="btn-wav" disabled>⬇ WAV (44.1k)</button>
       <button id="btnExportMp3" class="btn-mp3" disabled>⬇ MP3 (320k)</button>
     </div>
-
-    <div class="hint">
-      L'EQ dynamique et le limiteur de sortie s'appliquent à la lecture, à la découpe et aux exports WAV/MP3 (la prise brute reste intacte).
-    </div>
   </div>
 
+  <!-- 4. HISTORIQUE DES PRISES -->
   <div class="card">
     <div class="header" style="margin-bottom:4px;">
       <span class="badge">PRISES DE LA SESSION</span>
@@ -390,11 +428,17 @@
 <script>
 (() => {
   const SAMPLE_RATE = 44100;
+  const MIN_FREQ = 20;
+  const MAX_FREQ = 20000;
+  const MAX_DB = 18;
+  const BAND_COLORS = ['#00e5ff', '#ff7a00', '#00e676', '#e040fb', '#ffea00', '#448aff', '#ff5252', '#69f0ae'];
 
   let audioCtx = null;
   let mediaStream = null;
   let sourceNode = null;
   let processorNode = null;
+  let liveAnalyser = null;
+  let liveSpectrum = null;
   let isRecording = false;
   let isPaused = false;
 
@@ -410,12 +454,28 @@
   let playheadRatio = 0.0;
   let isPlaying = false;
   let playSource = null;
+  let playAnalyser = null;
+  let playSpectrum = null;
   let playStartTime = 0;
   let playStartOffsetSec = 0;
   let playEndSec = 0;
   let rafId = null;
+  let waveDragMode = null;
 
-  let dragMode = null;
+  // Bandes paramétriques & dynamiques (type Pro-Q 3)
+  let bands = [
+    { id: 1, enabled: true, type: 'peaking', freq: 85, gain: 0, q: 1.4, dynRange: -7, dynThresh: -20, color: BAND_COLORS[0], lastDynDb: 0 },
+    { id: 2, enabled: true, type: 'peaking', freq: 420, gain: 0, q: 1.8, dynRange: -5, dynThresh: -20, color: BAND_COLORS[1], lastDynDb: 0 },
+    { id: 3, enabled: true, type: 'peaking', freq: 3800, gain: 0, q: 1.6, dynRange: -5, dynThresh: -22, color: BAND_COLORS[2], lastDynDb: 0 }
+  ];
+  let selectedBandId = 1;
+  let soloBandId = null;
+  let nextBandId = 4;
+
+  // Interaction tactile sur le graphe EQ
+  let eqDraggingBandId = null;
+  let pinchStartDist = null;
+  let pinchStartQ = null;
 
   const $ = id => document.getElementById(id);
   const btnRec = $('btnRec');
@@ -428,9 +488,33 @@
   const outGrBar = $('outGrBar');
   const outGrText = $('outGrText');
   const outLimiterToggle = $('outLimiterToggle');
-  const dynEqToggle = $('dynEqToggle');
+  const eqActiveToggle = $('eqActiveToggle');
   const gainSlider = $('gainSlider');
   const gainLabel = $('gainLabel');
+
+  const eqCanvas = $('eqCanvas');
+  const eqCtx = eqCanvas.getContext('2d');
+  const bandPills = $('bandPills');
+  const btnAddBand = $('btnAddBand');
+  const selBandBadge = $('selBandBadge');
+  const bandTypeSelect = $('bandTypeSelect');
+  const btnSoloBand = $('btnSoloBand');
+  const btnToggleBand = $('btnToggleBand');
+  const btnDelBand = $('btnDelBand');
+
+  const slFreq = $('slFreq');
+  const slGain = $('slGain');
+  const slQ = $('slQ');
+  const slDynRange = $('slDynRange');
+  const slDynThresh = $('slDynThresh');
+  const lblFreq = $('lblFreq');
+  const lblGain = $('lblGain');
+  const lblQ = $('lblQ');
+  const lblDynRange = $('lblDynRange');
+  const lblDynThresh = $('lblDynThresh');
+  const lblDynMeter = $('lblDynMeter');
+  const bandDynBar = $('bandDynBar');
+
   const waveCanvas = $('waveCanvas');
   const ctx2d = waveCanvas.getContext('2d');
   const btnPlay = $('btnPlay');
@@ -443,38 +527,6 @@
   const takesList = $('takesList');
   const takesCount = $('takesCount');
 
-  const bandControls = {
-    low: {
-      freq: $('lowFreq'), thresh: $('lowThresh'), range: $('lowRange'),
-      freqLbl: $('lowFreqLbl'), threshLbl: $('lowThreshLbl'), rangeLbl: $('lowRangeLbl'),
-      dynVal: $('dynLowVal'), q: 1.1
-    },
-    mid: {
-      freq: $('midFreq'), thresh: $('midThresh'), range: $('midRange'),
-      freqLbl: $('midFreqLbl'), threshLbl: $('midThreshLbl'), rangeLbl: $('midRangeLbl'),
-      dynVal: $('dynMidVal'), q: 1.6
-    },
-    high: {
-      freq: $('highFreq'), thresh: $('highThresh'), range: $('highRange'),
-      freqLbl: $('highFreqLbl'), threshLbl: $('highThreshLbl'), rangeLbl: $('highRangeLbl'),
-      dynVal: $('dynHighVal'), q: 1.4
-    }
-  };
-
-  function syncBandLabels() {
-    Object.values(bandControls).forEach(b => {
-      b.freqLbl.textContent = `${b.freq.value} Hz`;
-      b.threshLbl.textContent = `${b.thresh.value} dB`;
-      b.rangeLbl.textContent = `${b.range.value} dB`;
-    });
-  }
-  Object.values(bandControls).forEach(b => {
-    b.freq.addEventListener('input', syncBandLabels);
-    b.thresh.addEventListener('input', syncBandLabels);
-    b.range.addEventListener('input', syncBandLabels);
-  });
-  syncBandLabels();
-
   gainSlider.addEventListener('input', () => {
     gainLabel.textContent = `Gain entrée: +${gainSlider.value} dB`;
   });
@@ -485,38 +537,128 @@
     const db = linearToDb(v);
     return db <= -60 ? '-∞ dB' : `${db.toFixed(1)} dB`;
   }
-
-  function resetInputMeters() {
-    vuL.style.width = '0%';
-    vuR.style.width = '0%';
-    peakLText.textContent = '-∞ dB';
-    peakRText.textContent = '-∞ dB';
+  function formatFreq(f) {
+    return f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 1 : 2)} kHz` : `${Math.round(f)} Hz`;
   }
 
-  // Filtre biquad peaking (style Pro-Q 3) appliqué hors-ligne sur un canal Float32Array
-  function applyPeakingEQ(samples, freq, q, gainDb, sampleRate = SAMPLE_RATE) {
-    if (Math.abs(gainDb) < 0.05) return new Float32Array(samples);
-    const w0 = (2 * Math.PI * freq) / sampleRate;
+  // Conversions logarithmiques fréquence <-> X [0..1]
+  function freqToNorm(freq) {
+    const clamped = Math.max(MIN_FREQ, Math.min(MAX_FREQ, freq));
+    return Math.log10(clamped / MIN_FREQ) / Math.log10(MAX_FREQ / MIN_FREQ);
+  }
+  function normToFreq(norm) {
+    const t = Math.max(0, Math.min(1, norm));
+    return MIN_FREQ * Math.pow(MAX_FREQ / MIN_FREQ, t);
+  }
+  function gainToNorm(db) {
+    return 0.5 - (Math.max(-MAX_DB, Math.min(MAX_DB, db)) / (2 * MAX_DB));
+  }
+  function normToGain(norm) {
+    const t = Math.max(0, Math.min(1, norm));
+    return (0.5 - t) * 2 * MAX_DB;
+  }
+
+  function getSelectedBand() {
+    return bands.find(b => b.id === selectedBandId) || bands[0] || null;
+  }
+
+  // Calcul des coefficients Biquad standards (Audio EQ Cookbook)
+  function getBiquadCoeffs(type, freq, q, gainDb, sampleRate = SAMPLE_RATE) {
+    const f0 = Math.max(15, Math.min(sampleRate * 0.48, freq));
+    const Q = Math.max(0.15, Math.min(20, q));
+    const w0 = (2 * Math.PI * f0) / sampleRate;
     const cosW0 = Math.cos(w0);
     const sinW0 = Math.sin(w0);
     const A = Math.pow(10, gainDb / 40);
-    const alpha = sinW0 / (2 * q);
+    const alpha = sinW0 / (2 * Q);
 
-    const b0 = 1 + alpha * A;
-    const b1 = -2 * cosW0;
-    const b2 = 1 - alpha * A;
-    const a0 = 1 + alpha / A;
-    const a1 = -2 * cosW0;
-    const a2 = 1 - alpha / A;
+    let b0 = 1, b1 = 0, b2 = 0, a0 = 1, a1 = 0, a2 = 0;
 
-    const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0;
-    const na1 = a1 / a0, na2 = a2 / a0;
+    if (type === 'peaking') {
+      b0 = 1 + alpha * A;
+      b1 = -2 * cosW0;
+      b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A;
+      a1 = -2 * cosW0;
+      a2 = 1 - alpha / A;
+    } else if (type === 'lowshelf') {
+      const twoSqrtAAlpha = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cosW0 + twoSqrtAAlpha);
+      b1 = 2 * A * ((A - 1) - (A + 1) * cosW0);
+      b2 = A * ((A + 1) - (A - 1) * cosW0 - twoSqrtAAlpha);
+      a0 = (A + 1) + (A - 1) * cosW0 + twoSqrtAAlpha;
+      a1 = -2 * ((A - 1) + (A + 1) * cosW0);
+      a2 = (A + 1) + (A - 1) * cosW0 - twoSqrtAAlpha;
+    } else if (type === 'highshelf') {
+      const twoSqrtAAlpha = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cosW0 + twoSqrtAAlpha);
+      b1 = -2 * A * ((A - 1) + (A + 1) * cosW0);
+      b2 = A * ((A + 1) + (A - 1) * cosW0 - twoSqrtAAlpha);
+      a0 = (A + 1) - (A - 1) * cosW0 + twoSqrtAAlpha;
+      a1 = 2 * ((A - 1) - (A + 1) * cosW0);
+      a2 = (A + 1) - (A - 1) * cosW0 - twoSqrtAAlpha;
+    } else if (type === 'highpass') {
+      b0 = (1 + cosW0) / 2;
+      b1 = -(1 + cosW0);
+      b2 = (1 + cosW0) / 2;
+      a0 = 1 + alpha;
+      a1 = -2 * cosW0;
+      a2 = 1 - alpha;
+    } else if (type === 'lowpass') {
+      b0 = (1 - cosW0) / 2;
+      b1 = 1 - cosW0;
+      b2 = (1 - cosW0) / 2;
+      a0 = 1 + alpha;
+      a1 = -2 * cosW0;
+      a2 = 1 - alpha;
+    } else if (type === 'notch') {
+      b0 = 1;
+      b1 = -2 * cosW0;
+      b2 = 1;
+      a0 = 1 + alpha;
+      a1 = -2 * cosW0;
+      a2 = 1 - alpha;
+    } else if (type === 'bandpass') {
+      b0 = alpha;
+      b1 = 0;
+      b2 = -alpha;
+      a0 = 1 + alpha;
+      a1 = -2 * cosW0;
+      a2 = 1 - alpha;
+    }
 
+    return {
+      b0: b0 / a0,
+      b1: b1 / a0,
+      b2: b2 / a0,
+      a1: a1 / a0,
+      a2: a2 / a0
+    };
+  }
+
+  // Réponse en magnitude d'un biquad à la fréquence f (en dB)
+  function evalBiquadDb(coeffs, freq, sampleRate = SAMPLE_RATE) {
+    const w = (2 * Math.PI * freq) / sampleRate;
+    const cosW = Math.cos(w), sinW = Math.sin(w);
+    const cos2W = Math.cos(2 * w), sin2W = Math.sin(2 * w);
+
+    const numRe = coeffs.b0 + coeffs.b1 * cosW + coeffs.b2 * cos2W;
+    const numIm = -(coeffs.b1 * sinW + coeffs.b2 * sin2W);
+    const denRe = 1 + coeffs.a1 * cosW + coeffs.a2 * cos2W;
+    const denIm = -(coeffs.a1 * sinW + coeffs.a2 * sin2W);
+
+    const numMag2 = numRe * numRe + numIm * numIm;
+    const denMag2 = Math.max(1e-12, denRe * denRe + denIm * denIm);
+    return 10 * Math.log10(Math.max(1e-12, numMag2 / denMag2));
+  }
+
+  function runBiquad(samples, coeffs) {
     const out = new Float32Array(samples.length);
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    const { b0, b1, b2, a1, a2 } = coeffs;
     for (let i = 0; i < samples.length; i++) {
       const x0 = samples[i];
-      const y0 = nb0 * x0 + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
+      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
       out[i] = y0;
       x2 = x1; x1 = x0;
       y2 = y1; y1 = y0;
@@ -524,164 +666,110 @@
     return out;
   }
 
-  // Détection d'enveloppe par bande pour l'EQ dynamique
-  function computeBandDynamicGain(left, right, freq, q, threshDb, rangeDb, sampleRate = SAMPLE_RATE) {
-    const outGains = new Float32Array(left.length);
-    if (rangeDb >= 0) return outGains;
+  // Détection d'enveloppe dynamique sur une bande
+  function computeBandDynamicCurve(left, right, band, sampleRate = SAMPLE_RATE) {
+    const n = left.length;
+    const curve = new Float32Array(n);
+    if (!band.enabled || Math.abs(band.dynRange) < 0.05) return curve;
+    if (band.type === 'highpass' || band.type === 'lowpass' || band.type === 'notch') return curve;
 
-    // Filtre passe-bande approximatif via deux biquads (passe-haut + passe-bas autour de freq)
-    const lpFreq = Math.min(sampleRate * 0.45, freq * Math.pow(2, 0.5 / Math.max(0.4, q)));
-    const hpFreq = Math.max(20, freq / Math.pow(2, 0.5 / Math.max(0.4, q)));
-
-    const hpL = applyHighpass(left, hpFreq, 0.707, sampleRate);
-    const bpL = applyLowpass(hpL, lpFreq, 0.707, sampleRate);
-    const hpR = applyHighpass(right, hpFreq, 0.707, sampleRate);
-    const bpR = applyLowpass(hpR, lpFreq, 0.707, sampleRate);
+    const detCoeffs = getBiquadCoeffs('bandpass', band.freq, Math.max(0.6, band.q), 0, sampleRate);
+    const detL = runBiquad(left, detCoeffs);
+    const detR = runBiquad(right, detCoeffs);
 
     const attackCoeff = Math.exp(-1 / (sampleRate * 0.008));
-    const releaseCoeff = Math.exp(-1 / (sampleRate * 0.085));
+    const releaseCoeff = Math.exp(-1 / (sampleRate * 0.09));
     let env = 0;
 
-    for (let i = 0; i < left.length; i++) {
-      const peak = Math.max(Math.abs(bpL[i]), Math.abs(bpR[i]));
-      const coeff = peak > env ? attackCoeff : releaseCoeff;
-      env = coeff * env + (1 - coeff) * peak;
+    for (let i = 0; i < n; i++) {
+      const peak = Math.max(Math.abs(detL[i]), Math.abs(detR[i]));
+      const c = peak > env ? attackCoeff : releaseCoeff;
+      env = c * env + (1 - c) * peak;
 
       const db = linearToDb(env);
-      if (db > threshDb) {
-        // Ratio doux type 3:1 au-dessus du seuil, plafonné à rangeDb (négatif)
-        const over = db - threshDb;
-        const cut = Math.max(rangeDb, -over * 0.65);
-        outGains[i] = cut;
+      if (db > band.dynThresh) {
+        const over = db - band.dynThresh;
+        if (band.dynRange < 0) {
+          curve[i] = Math.max(band.dynRange, -over * 0.65);
+        } else {
+          curve[i] = Math.min(band.dynRange, over * 0.65);
+        }
       } else {
-        outGains[i] = 0;
+        curve[i] = 0;
       }
     }
-    return outGains;
+    return curve;
   }
 
-  function applyHighpass(samples, freq, q, sampleRate) {
-    const w0 = (2 * Math.PI * freq) / sampleRate;
-    const cosW0 = Math.cos(w0), sinW0 = Math.sin(w0);
-    const alpha = sinW0 / (2 * q);
-    const a0 = 1 + alpha;
-    const b0 = ((1 + cosW0) / 2) / a0;
-    const b1 = (-(1 + cosW0)) / a0;
-    const b2 = ((1 + cosW0) / 2) / a0;
-    const a1 = (-2 * cosW0) / a0;
-    const a2 = (1 - alpha) / a0;
-
-    const out = new Float32Array(samples.length);
-    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const x0 = samples[i];
-      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-      out[i] = y0;
-      x2 = x1; x1 = x0; y2 = y1; y1 = y0;
-    }
-    return out;
-  }
-
-  function applyLowpass(samples, freq, q, sampleRate) {
-    const w0 = (2 * Math.PI * freq) / sampleRate;
-    const cosW0 = Math.cos(w0), sinW0 = Math.sin(w0);
-    const alpha = sinW0 / (2 * q);
-    const a0 = 1 + alpha;
-    const b0 = ((1 - cosW0) / 2) / a0;
-    const b1 = (1 - cosW0) / a0;
-    const b2 = ((1 - cosW0) / 2) / a0;
-    const a1 = (-2 * cosW0) / a0;
-    const a2 = (1 - alpha) / a0;
-
-    const out = new Float32Array(samples.length);
-    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-    for (let i = 0; i < samples.length; i++) {
-      const x0 = samples[i];
-      const y0 = b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-      out[i] = y0;
-      x2 = x1; x1 = x0; y2 = y1; y1 = y0;
-    }
-    return out;
-  }
-
-  // Traite un buffer stéréo (ou une tranche [startIdx, endIdx]) avec EQ dynamique + limiteur de sortie (-1.5 dB)
+  // Traitement complet de sortie : Solo éventuel + EQ paramétrique/dynamique + Limiteur de sortie (-1.5 dB)
   function processOutputBuffer(leftSrc, rightSrc, startIdx = 0, endIdx = leftSrc.length) {
     let L = leftSrc.slice(startIdx, endIdx);
     let R = rightSrc.slice(startIdx, endIdx);
+    if (L.length === 0) return { left: L, right: R };
 
-    let maxDynLow = 0, maxDynMid = 0, maxDynHigh = 0;
-
-    if (dynEqToggle.checked && L.length > 0) {
-      const lowGains = computeBandDynamicGain(
-        L, R,
-        Number(bandControls.low.freq.value),
-        bandControls.low.q,
-        Number(bandControls.low.thresh.value),
-        Number(bandControls.low.range.value)
-      );
-      const midGains = computeBandDynamicGain(
-        L, R,
-        Number(bandControls.mid.freq.value),
-        bandControls.mid.q,
-        Number(bandControls.mid.thresh.value),
-        Number(bandControls.mid.range.value)
-      );
-      const highGains = computeBandDynamicGain(
-        L, R,
-        Number(bandControls.high.freq.value),
-        bandControls.high.q,
-        Number(bandControls.high.thresh.value),
-        Number(bandControls.high.range.value)
-      );
-
-      // Applique par blocs de 512 échantillons pour fluidité et rapidité
-      const block = 512;
-      const outL = new Float32Array(L.length);
-      const outR = new Float32Array(R.length);
-
-      for (let i = 0; i < L.length; i += block) {
-        const end = Math.min(L.length, i + block);
-        let bLow = 0, bMid = 0, bHigh = 0;
-        for (let k = i; k < end; k++) {
-          if (lowGains[k] < bLow) bLow = lowGains[k];
-          if (midGains[k] < bMid) bMid = midGains[k];
-          if (highGains[k] < bHigh) bHigh = highGains[k];
+    // Mode Solo d'une bande pour repérer une fréquence
+    if (soloBandId !== null) {
+      const sb = bands.find(b => b.id === soloBandId);
+      if (sb) {
+        const soloCoeffs = getBiquadCoeffs('bandpass', sb.freq, Math.max(1.2, sb.q * 1.4), 0, SAMPLE_RATE);
+        L = runBiquad(L, soloCoeffs);
+        R = runBiquad(R, soloCoeffs);
+        // Compensation de gain douce sur le bandpass solo
+        for (let i = 0; i < L.length; i++) {
+          L[i] *= 2.2;
+          R[i] *= 2.2;
         }
-        if (Math.abs(bLow) > maxDynLow) maxDynLow = Math.abs(bLow);
-        if (Math.abs(bMid) > maxDynMid) maxDynMid = Math.abs(bMid);
-        if (Math.abs(bHigh) > maxDynHigh) maxDynHigh = Math.abs(bHigh);
-
-        let segL = L.subarray(i, end);
-        let segR = R.subarray(i, end);
-
-        if (bLow < -0.05) {
-          segL = applyPeakingEQ(segL, Number(bandControls.low.freq.value), bandControls.low.q, bLow);
-          segR = applyPeakingEQ(segR, Number(bandControls.low.freq.value), bandControls.low.q, bLow);
-        }
-        if (bMid < -0.05) {
-          segL = applyPeakingEQ(segL, Number(bandControls.mid.freq.value), bandControls.mid.q, bMid);
-          segR = applyPeakingEQ(segR, Number(bandControls.mid.freq.value), bandControls.mid.q, bMid);
-        }
-        if (bHigh < -0.05) {
-          segL = applyPeakingEQ(segL, Number(bandControls.high.freq.value), bandControls.high.q, bHigh);
-          segR = applyPeakingEQ(segR, Number(bandControls.high.freq.value), bandControls.high.q, bHigh);
-        }
-
-        outL.set(segL, i);
-        outR.set(segR, i);
       }
+    } else if (eqActiveToggle.checked) {
+      const block = 512;
+      for (const band of bands) {
+        band.lastDynDb = 0;
+        if (!band.enabled) continue;
 
-      L = outL;
-      R = outR;
+        const isCutOrNotch = (band.type === 'highpass' || band.type === 'lowpass' || band.type === 'notch');
+        const hasDynamic = !isCutOrNotch && Math.abs(band.dynRange) >= 0.05;
+
+        if (!hasDynamic) {
+          if (!isCutOrNotch && Math.abs(band.gain) < 0.05) continue;
+          const coeffs = getBiquadCoeffs(band.type, band.freq, band.q, band.gain, SAMPLE_RATE);
+          L = runBiquad(L, coeffs);
+          R = runBiquad(R, coeffs);
+        } else {
+          const dynCurve = computeBandDynamicCurve(L, R, band, SAMPLE_RATE);
+          const outL = new Float32Array(L.length);
+          const outR = new Float32Array(R.length);
+          let peakDyn = 0;
+
+          for (let i = 0; i < L.length; i += block) {
+            const end = Math.min(L.length, i + block);
+            let extrema = 0;
+            for (let k = i; k < end; k++) {
+              if (Math.abs(dynCurve[k]) > Math.abs(extrema)) extrema = dynCurve[k];
+            }
+            if (Math.abs(extrema) > Math.abs(peakDyn)) peakDyn = extrema;
+
+            const totalGain = Math.max(-24, Math.min(24, band.gain + extrema));
+            if (Math.abs(totalGain) < 0.05) {
+              outL.set(L.subarray(i, end), i);
+              outR.set(R.subarray(i, end), i);
+            } else {
+              const coeffs = getBiquadCoeffs(band.type, band.freq, band.q, totalGain, SAMPLE_RATE);
+              outL.set(runBiquad(L.subarray(i, end), coeffs), i);
+              outR.set(runBiquad(R.subarray(i, end), coeffs), i);
+            }
+          }
+          band.lastDynDb = peakDyn;
+          L = outL;
+          R = outR;
+        }
+      }
     }
 
-    bandControls.low.dynVal.textContent = maxDynLow > 0.05 ? `-${maxDynLow.toFixed(1)} dB` : '0.0 dB';
-    bandControls.mid.dynVal.textContent = maxDynMid > 0.05 ? `-${maxDynMid.toFixed(1)} dB` : '0.0 dB';
-    bandControls.high.dynVal.textContent = maxDynHigh > 0.05 ? `-${maxDynHigh.toFixed(1)} dB` : '0.0 dB';
+    syncInspectorUI();
 
     // Limiteur de sortie / export uniquement (-1.5 dB)
     let maxLimiterGrDb = 0;
-    if (outLimiterToggle.checked && L.length > 0) {
+    if (outLimiterToggle.checked) {
       const ceilingLin = dbToLinear(-1.5);
       const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.1));
       let env = 0;
@@ -707,104 +795,422 @@
       L[i] = Math.max(-1, Math.min(1, L[i]));
       R[i] = Math.max(-1, Math.min(1, R[i]));
     }
-
     return { left: L, right: R };
   }
 
-  function computePeaks(left, right, bars = 360) {
-    const len = Math.min(left.length, right.length);
-    if (len === 0) return new Float32Array(0);
-    const out = new Float32Array(bars);
-    const step = Math.max(1, Math.floor(len / bars));
-    for (let i = 0; i < bars; i++) {
-      const start = i * step;
-      const end = Math.min(len, start + step);
-      let m = 0;
-      for (let j = start; j < end; j++) {
-        const a = Math.abs(left[j]);
-        const b = Math.abs(right[j]);
-        const p = a > b ? a : b;
-        if (p > m) m = p;
-      }
-      out[i] = Math.min(1, m);
-    }
-    return out;
-  }
-
-  function stopPlayback() {
-    isPlaying = false;
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
-    if (playSource) {
-      try { playSource.stop(); } catch (_) {}
-      try { playSource.disconnect(); } catch (_) {}
-      playSource = null;
-    }
-    btnPlay.textContent = '▶ Écouter sélection';
-    drawWaveform();
-  }
-
-  function updateSelectionLabels() {
-    if (!activeTake) {
-      selectionLabel.textContent = 'IN: 0.0s → OUT: 0.0s';
-      durationLabel.textContent = 'Durée: 0.0s';
-      return;
-    }
-    const dur = activeTake.left.length / SAMPLE_RATE;
-    const inSec = dur * startRatio;
-    const outSec = dur * endRatio;
-    selectionLabel.textContent = `IN: ${inSec.toFixed(1)}s → OUT: ${outSec.toFixed(1)}s`;
-    durationLabel.textContent = `Durée: ${dur.toFixed(1)}s`;
-  }
-
-  function setActiveTake(take) {
-    stopPlayback();
-    activeTake = take;
-    startRatio = 0.0;
-    endRatio = 1.0;
-    playheadRatio = 0.0;
-    currentFileLabel.textContent = take ? take.name : 'Aucune prise chargée';
-    const hasAudio = Boolean(take && take.left.length > 0);
-    btnPlay.disabled = !hasAudio;
-    btnCut.disabled = !hasAudio;
-    btnExportWav.disabled = !hasAudio;
-    btnExportMp3.disabled = !hasAudio;
-    updateSelectionLabels();
-    drawWaveform();
-  }
-
-  function renderTakesList() {
-    takesCount.textContent = `${takesHistory.length} prise${takesHistory.length > 1 ? 's' : ''}`;
-    takesList.innerHTML = '';
-    takesHistory.forEach((t, idx) => {
-      const dur = (t.left.length / SAMPLE_RATE).toFixed(1);
-      const row = document.createElement('div');
-      row.className = 'take-item';
-      row.innerHTML = `
-        <div class="take-title">${t.name} (${dur}s)</div>
-        <div class="take-actions">
-          <button class="take-btn" data-act="load" data-idx="${idx}">Charger</button>
-          <button class="take-btn" data-act="wav" data-idx="${idx}">WAV</button>
-          <button class="take-btn" data-act="mp3" data-idx="${idx}">MP3</button>
-        </div>
-      `;
-      takesList.appendChild(row);
+  // --- UI & GRAPHE PARAMÉTRIQUE PRO-Q ---
+  function renderBandPills() {
+    bandPills.innerHTML = '';
+    bands.forEach((b, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'pill' + (b.id === selectedBandId ? ' active' : '');
+      btn.style.opacity = b.enabled ? '1' : '0.45';
+      btn.innerHTML = `<span class="pill-dot" style="background:${b.color}"></span>#${i + 1} ${formatFreq(b.freq)}`;
+      btn.addEventListener('click', () => {
+        selectedBandId = b.id;
+        if (soloBandId !== null && soloBandId !== b.id) soloBandId = b.id;
+        renderBandPills();
+        syncInspectorUI();
+        drawEqGraph();
+      });
+      bandPills.appendChild(btn);
     });
   }
 
-  takesList.addEventListener('click', e => {
-    const btn = e.target.closest('button[data-act]');
-    if (!btn) return;
-    const idx = Number(btn.dataset.idx);
-    const take = takesHistory[idx];
-    if (!take) return;
-    const act = btn.dataset.act;
-    if (act === 'load') setActiveTake(take);
-    else if (act === 'wav') exportWav(take);
-    else if (act === 'mp3') exportMp3(take);
+  function syncInspectorUI() {
+    const b = getSelectedBand();
+    if (!b) return;
+    const idx = bands.findIndex(x => x.id === b.id);
+    selBandBadge.textContent = `Bande #${idx + 1}`;
+    selBandBadge.style.color = b.color;
+    bandTypeSelect.value = b.type;
+
+    slFreq.value = Math.round(freqToNorm(b.freq) * 1000);
+    slGain.value = b.gain;
+    slQ.value = b.q;
+    slDynRange.value = b.dynRange;
+    slDynThresh.value = b.dynThresh;
+
+    lblFreq.textContent = formatFreq(b.freq);
+    lblGain.textContent = `${b.gain >= 0 ? '+' : ''}${b.gain.toFixed(1)} dB`;
+    lblQ.textContent = b.q.toFixed(2);
+    lblDynRange.textContent = `${b.dynRange >= 0 ? '+' : ''}${b.dynRange.toFixed(1)} dB`;
+    lblDynThresh.textContent = `${b.dynThresh} dB`;
+
+    const d = b.lastDynDb || 0;
+    lblDynMeter.textContent = `${d >= 0 ? '+' : ''}${d.toFixed(1)} dB`;
+    bandDynBar.style.width = `${Math.min(100, Math.abs(d) * 5.5)}%`;
+
+    const isCutOrNotch = (b.type === 'highpass' || b.type === 'lowpass' || b.type === 'notch');
+    slGain.disabled = isCutOrNotch;
+    slDynRange.disabled = isCutOrNotch;
+    slDynThresh.disabled = isCutOrNotch;
+
+    btnSoloBand.classList.toggle('solo-on', soloBandId === b.id);
+    btnToggleBand.textContent = b.enabled ? 'Actif' : 'Bypass';
+    btnToggleBand.style.opacity = b.enabled ? '1' : '0.5';
+    btnDelBand.disabled = bands.length <= 1;
+  }
+
+  bandTypeSelect.addEventListener('change', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.type = bandTypeSelect.value;
+    syncInspectorUI();
+    drawEqGraph();
   });
 
-  // Enregistrement d'entrée PUR : gain d'entrée uniquement, AUCUN limiteur à l'entrée
+  slFreq.addEventListener('input', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.freq = normToFreq(Number(slFreq.value) / 1000);
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  slGain.addEventListener('input', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.gain = Number(slGain.value);
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  slQ.addEventListener('input', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.q = Number(slQ.value);
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  slDynRange.addEventListener('input', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.dynRange = Number(slDynRange.value);
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  slDynThresh.addEventListener('input', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.dynThresh = Number(slDynThresh.value);
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  btnSoloBand.addEventListener('click', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    soloBandId = (soloBandId === b.id) ? null : b.id;
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  btnToggleBand.addEventListener('click', () => {
+    const b = getSelectedBand();
+    if (!b) return;
+    b.enabled = !b.enabled;
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  btnDelBand.addEventListener('click', () => {
+    if (bands.length <= 1) return;
+    bands = bands.filter(b => b.id !== selectedBandId);
+    if (soloBandId === selectedBandId) soloBandId = null;
+    selectedBandId = bands[0].id;
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  btnAddBand.addEventListener('click', () => {
+    if (bands.length >= 8) return;
+    const color = BAND_COLORS[(nextBandId - 1) % BAND_COLORS.length];
+    const newBand = {
+      id: nextBandId++,
+      enabled: true,
+      type: 'peaking',
+      freq: 1000,
+      gain: 0,
+      q: 1.5,
+      dynRange: -4,
+      dynThresh: -20,
+      color,
+      lastDynDb: 0
+    };
+    bands.push(newBand);
+    selectedBandId = newBand.id;
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  eqActiveToggle.addEventListener('change', drawEqGraph);
+
+  function drawEqGraph() {
+    const w = eqCanvas.width;
+    const h = eqCanvas.height;
+    eqCtx.clearRect(0, 0, w, h);
+    eqCtx.fillStyle = '#090b0f';
+    eqCtx.fillRect(0, 0, w, h);
+
+    // 1. Grille fréquences logarithmique
+    const gridFreqs = [30, 50, 80, 100, 200, 300, 500, 800, 1000, 2000, 3000, 5000, 8000, 10000, 16000];
+    eqCtx.font = '11px system-ui, sans-serif';
+    eqCtx.textAlign = 'center';
+    gridFreqs.forEach(f => {
+      const x = freqToNorm(f) * w;
+      eqCtx.strokeStyle = (f === 100 || f === 1000 || f === 10000) ? '#272e3a' : '#181c24';
+      eqCtx.lineWidth = 1;
+      eqCtx.beginPath();
+      eqCtx.moveTo(x, 0);
+      eqCtx.lineTo(x, h);
+      eqCtx.stroke();
+
+      if ([50, 100, 200, 500, 1000, 2000, 5000, 10000].includes(f)) {
+        eqCtx.fillStyle = '#6c7689';
+        eqCtx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, x, h - 5);
+      }
+    });
+
+    // 2. Grille dB horizontale
+    const gridDbs = [-12, -6, 0, 6, 12];
+    eqCtx.textAlign = 'left';
+    gridDbs.forEach(db => {
+      const y = gainToNorm(db) * h;
+      eqCtx.strokeStyle = db === 0 ? '#323a49' : '#181c24';
+      eqCtx.lineWidth = db === 0 ? 1.5 : 1;
+      eqCtx.beginPath();
+      eqCtx.moveTo(0, y);
+      eqCtx.lineTo(w, y);
+      eqCtx.stroke();
+
+      eqCtx.fillStyle = '#6c7689';
+      eqCtx.fillText(`${db > 0 ? '+' : ''}${db}`, 5, y - 3);
+    });
+
+    // 3. Analyseur de spectre FFT en temps réel (si enregistrement ou lecture)
+    const activeAnalyser = isRecording ? liveAnalyser : (isPlaying ? playAnalyser : null);
+    const activeBuf = isRecording ? liveSpectrum : (isPlaying ? playSpectrum : null);
+    if (activeAnalyser && activeBuf) {
+      activeAnalyser.getByteFrequencyData(activeBuf);
+      const binCount = activeBuf.length;
+      const nyquist = SAMPLE_RATE / 2;
+      eqCtx.beginPath();
+      eqCtx.moveTo(0, h);
+      for (let px = 0; px <= w; px += 3) {
+        const freq = normToFreq(px / w);
+        const bin = Math.min(binCount - 1, Math.max(0, Math.round((freq / nyquist) * binCount)));
+        const mag = activeBuf[bin] / 255;
+        const y = h - mag * (h * 0.92);
+        eqCtx.lineTo(px, y);
+      }
+      eqCtx.lineTo(w, h);
+      eqCtx.closePath();
+      eqCtx.fillStyle = 'rgba(0, 229, 255, 0.11)';
+      eqCtx.fill();
+      eqCtx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+      eqCtx.lineWidth = 1;
+      eqCtx.stroke();
+    }
+
+    // 4. Courbes des bandes individuelles + courbe globale
+    const steps = 180;
+    const totalCurve = new Float32Array(steps + 1);
+    const activeBands = eqActiveToggle.checked ? bands.filter(b => b.enabled) : [];
+
+    activeBands.forEach(band => {
+      const coeffs = getBiquadCoeffs(band.type, band.freq, band.q, band.gain, SAMPLE_RATE);
+      const isSelected = band.id === selectedBandId;
+
+      if (isSelected) {
+        eqCtx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * w;
+          const f = normToFreq(i / steps);
+          const db = evalBiquadDb(coeffs, f, SAMPLE_RATE);
+          const y = gainToNorm(db) * h;
+          if (i === 0) eqCtx.moveTo(x, y);
+          else eqCtx.lineTo(x, y);
+        }
+        eqCtx.strokeStyle = band.color + '88';
+        eqCtx.lineWidth = 1.5;
+        eqCtx.stroke();
+      }
+
+      for (let i = 0; i <= steps; i++) {
+        const f = normToFreq(i / steps);
+        totalCurve[i] += evalBiquadDb(coeffs, f, SAMPLE_RATE);
+      }
+    });
+
+    // Courbe résultante globale (style doré Pro-Q)
+    eqCtx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const x = (i / steps) * w;
+      const y = gainToNorm(totalCurve[i]) * h;
+      if (i === 0) eqCtx.moveTo(x, y);
+      else eqCtx.lineTo(x, y);
+    }
+    eqCtx.strokeStyle = eqActiveToggle.checked ? '#ffca28' : '#555e70';
+    eqCtx.lineWidth = 2.5;
+    eqCtx.stroke();
+
+    // 5. Nœuds interactifs + indicateur de plage dynamique
+    bands.forEach((band, idx) => {
+      const nx = freqToNorm(band.freq) * w;
+      const isCutOrNotch = (band.type === 'highpass' || band.type === 'lowpass' || band.type === 'notch');
+      const displayGain = isCutOrNotch ? 0 : band.gain;
+      const ny = gainToNorm(displayGain) * h;
+      const isSelected = band.id === selectedBandId;
+
+      // Barre verticale indiquant la plage dynamique (Dyn Range)
+      if (!isCutOrNotch && Math.abs(band.dynRange) >= 0.1 && band.enabled) {
+        const dynEndY = gainToNorm(displayGain + band.dynRange) * h;
+        eqCtx.strokeStyle = band.color;
+        eqCtx.lineWidth = 3;
+        eqCtx.beginPath();
+        eqCtx.moveTo(nx, ny);
+        eqCtx.lineTo(nx, dynEndY);
+        eqCtx.stroke();
+      }
+
+      // Pastille du nœud
+      eqCtx.beginPath();
+      eqCtx.arc(nx, ny, isSelected ? 11 : 8, 0, Math.PI * 2);
+      eqCtx.fillStyle = band.enabled ? band.color : '#3a4252';
+      eqCtx.fill();
+      eqCtx.lineWidth = isSelected ? 2.5 : 1.5;
+      eqCtx.strokeStyle = isSelected ? '#ffffff' : '#0f1115';
+      eqCtx.stroke();
+
+      eqCtx.fillStyle = '#0a0c10';
+      eqCtx.font = 'bold 10px system-ui, sans-serif';
+      eqCtx.textAlign = 'center';
+      eqCtx.textBaseline = 'middle';
+      eqCtx.fillText(`${idx + 1}`, nx, ny + 0.5);
+      eqCtx.textBaseline = 'alphabetic';
+    });
+  }
+
+  // Interaction tactile/souris directe sur le graphe EQ
+  function getEqCanvasCoords(clientX, clientY) {
+    const rect = eqCanvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / Math.max(1, rect.width)) * eqCanvas.width;
+    const y = ((clientY - rect.top) / Math.max(1, rect.height)) * eqCanvas.height;
+    return { x, y };
+  }
+
+  eqCanvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      const b = getSelectedBand();
+      if (!b) return;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchStartDist = Math.hypot(dx, dy);
+      pinchStartQ = b.q;
+      eqDraggingBandId = null;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  eqCanvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinchStartDist && pinchStartQ) {
+      const b = getSelectedBand();
+      if (!b) return;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.max(10, Math.hypot(dx, dy));
+      // Écarter les doigts élargit la cloche (Q plus petit), pincer resserre (Q plus grand)
+      const factor = pinchStartDist / dist;
+      b.q = Math.max(0.2, Math.min(12, pinchStartQ * factor));
+      syncInspectorUI();
+      drawEqGraph();
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  eqCanvas.addEventListener('touchend', () => {
+    pinchStartDist = null;
+    pinchStartQ = null;
+  });
+
+  eqCanvas.addEventListener('pointerdown', e => {
+    if (pinchStartDist) return;
+    eqCanvas.setPointerCapture(e.pointerId);
+    const { x, y } = getEqCanvasCoords(e.clientX, e.clientY);
+
+    let closest = null;
+    let bestDist = 34;
+    bands.forEach(b => {
+      const bx = freqToNorm(b.freq) * eqCanvas.width;
+      const by = gainToNorm((b.type === 'highpass' || b.type === 'lowpass' || b.type === 'notch') ? 0 : b.gain) * eqCanvas.height;
+      const d = Math.hypot(x - bx, y - by);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = b;
+      }
+    });
+
+    if (closest) {
+      selectedBandId = closest.id;
+      eqDraggingBandId = closest.id;
+    } else {
+      const b = getSelectedBand();
+      if (b) {
+        eqDraggingBandId = b.id;
+        b.freq = normToFreq(x / eqCanvas.width);
+        if (b.type !== 'highpass' && b.type !== 'lowpass' && b.type !== 'notch') {
+          b.gain = Math.round(normToGain(y / eqCanvas.height) * 2) / 2;
+        }
+      }
+    }
+    if (soloBandId !== null) soloBandId = selectedBandId;
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  eqCanvas.addEventListener('pointermove', e => {
+    if (!eqDraggingBandId || pinchStartDist) return;
+    const b = bands.find(x => x.id === eqDraggingBandId);
+    if (!b) return;
+    const { x, y } = getEqCanvasCoords(e.clientX, e.clientY);
+    b.freq = normToFreq(x / eqCanvas.width);
+    if (b.type !== 'highpass' && b.type !== 'lowpass' && b.type !== 'notch') {
+      b.gain = Math.round(normToGain(y / eqCanvas.height) * 2) / 2;
+    }
+    renderBandPills();
+    syncInspectorUI();
+    drawEqGraph();
+  });
+
+  eqCanvas.addEventListener('pointerup', () => { eqDraggingBandId = null; });
+  eqCanvas.addEventListener('pointercancel', () => { eqDraggingBandId = null; });
+
+  eqCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const b = getSelectedBand();
+    if (!b) return;
+    const factor = e.deltaY > 0 ? 1.12 : 0.89;
+    b.q = Math.max(0.2, Math.min(12, b.q * factor));
+    syncInspectorUI();
+    drawEqGraph();
+  }, { passive: false });
+
+  // --- ENREGISTREMENT BRUT (GAIN D'ENTRÉE UNIQUEMENT, SANS LIMITEUR) ---
+  function resetInputMeters() {
+    vuL.style.width = '0%';
+    vuR.style.width = '0%';
+    peakLText.textContent = '-∞ dB';
+    peakRText.textContent = '-∞ dB';
+  }
+
   async function startRecording() {
     stopPlayback();
     try {
@@ -828,6 +1234,11 @@
     if (audioCtx.state === 'suspended') await audioCtx.resume();
 
     sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+    liveAnalyser = audioCtx.createAnalyser();
+    liveAnalyser.fftSize = 2048;
+    liveAnalyser.smoothingTimeConstant = 0.78;
+    liveSpectrum = new Uint8Array(liveAnalyser.frequencyBinCount);
+
     const bufferSize = 4096;
     processorNode = audioCtx.createScriptProcessor(bufferSize, 2, 2);
 
@@ -871,11 +1282,13 @@
       peakRText.textContent = formatDb(maxR);
 
       drawLiveWaveform();
+      drawEqGraph();
     };
 
     const muteGain = audioCtx.createGain();
     muteGain.gain.value = 0;
 
+    sourceNode.connect(liveAnalyser);
     sourceNode.connect(processorNode);
     processorNode.connect(muteGain);
     muteGain.connect(audioCtx.destination);
@@ -899,6 +1312,7 @@
       btnPause.textContent = '▶ REPRENDRE';
       btnPause.classList.add('paused');
       statusText.textContent = 'En pause (prise conservée)';
+      drawLiveWaveform();
     } else {
       if (audioCtx && audioCtx.state === 'suspended') {
         await audioCtx.resume().catch(() => {});
@@ -936,6 +1350,9 @@
       sourceNode.disconnect();
       sourceNode = null;
     }
+    liveAnalyser = null;
+    liveSpectrum = null;
+
     if (mediaStream) {
       mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
@@ -952,6 +1369,7 @@
     btnPause.classList.remove('paused');
     statusText.textContent = 'Prêt';
     resetInputMeters();
+    drawEqGraph();
 
     const left = concatFloat32(recChunksL);
     const right = concatFloat32(recChunksR);
@@ -982,12 +1400,109 @@
     togglePause();
   });
 
+  // --- FORME D'ONDE / SÉLECTION / LECTURE / EXPORT ---
+  function computePeaks(left, right, bars = 360) {
+    const len = Math.min(left.length, right.length);
+    if (len === 0) return new Float32Array(0);
+    const out = new Float32Array(bars);
+    const step = Math.max(1, Math.floor(len / bars));
+    for (let i = 0; i < bars; i++) {
+      const start = i * step;
+      const end = Math.min(len, start + step);
+      let m = 0;
+      for (let j = start; j < end; j++) {
+        const a = Math.abs(left[j]);
+        const b = Math.abs(right[j]);
+        const p = a > b ? a : b;
+        if (p > m) m = p;
+      }
+      out[i] = Math.min(1, m);
+    }
+    return out;
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    if (playSource) {
+      try { playSource.stop(); } catch (_) {}
+      try { playSource.disconnect(); } catch (_) {}
+      playSource = null;
+    }
+    playAnalyser = null;
+    playSpectrum = null;
+    btnPlay.textContent = '▶ Écouter sélection';
+    drawWaveform();
+    drawEqGraph();
+  }
+
+  function updateSelectionLabels() {
+    if (!activeTake) {
+      selectionLabel.textContent = 'IN: 0.0s → OUT: 0.0s';
+      durationLabel.textContent = 'Durée: 0.0s';
+      return;
+    }
+    const dur = activeTake.left.length / SAMPLE_RATE;
+    const inSec = dur * startRatio;
+    const outSec = dur * endRatio;
+    selectionLabel.textContent = `IN: ${inSec.toFixed(1)}s → OUT: ${outSec.toFixed(1)}s`;
+    durationLabel.textContent = `Durée: ${dur.toFixed(1)}s`;
+  }
+
+  function setActiveTake(take) {
+    stopPlayback();
+    activeTake = take;
+    startRatio = 0.0;
+    endRatio = 1.0;
+    playheadRatio = 0.0;
+    currentFileLabel.textContent = take ? take.name : 'Aucune prise chargée';
+    const hasAudio = Boolean(take && take.left.length > 0);
+    btnPlay.disabled = !hasAudio;
+    btnCut.disabled = !hasAudio;
+    btnExportWav.disabled = !hasAudio;
+    btnExportMp3.disabled = !hasAudio;
+    updateSelectionLabels();
+    drawWaveform();
+  }
+
+  function renderTakesList() {
+    takesCount.textContent = `${takesHistory.length} prise${takesHistory.length > 1 ? 's' : ''}`;
+    takesList.innerHTML = '';
+    takesHistory.forEach((t, idx) => {
+      const dur = (t.left.length / SAMPLE_RATE).toFixed(1);
+      const row = document.createElement('div');
+      row.className = 'take-item';
+      row.innerHTML = `
+        <div class="take-title">${t.name} (${dur}s)</div>
+        <div class="take-actions">
+          <button class="mini-btn" data-act="load" data-idx="${idx}">Charger</button>
+          <button class="mini-btn" data-act="wav" data-idx="${idx}">WAV</button>
+          <button class="mini-btn" data-act="mp3" data-idx="${idx}">MP3</button>
+        </div>
+      `;
+      takesList.appendChild(row);
+    });
+  }
+
+  takesList.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    const take = takesHistory[idx];
+    if (!take) return;
+    const act = btn.dataset.act;
+    if (act === 'load') setActiveTake(take);
+    else if (act === 'wav') exportWav(take);
+    else if (act === 'mp3') exportMp3(take);
+  });
+
   function drawLiveWaveform() {
     const w = waveCanvas.width;
     const h = waveCanvas.height;
     const mid = h / 2;
     ctx2d.clearRect(0, 0, w, h);
-    ctx2d.fillStyle = '#0c0e12';
+    ctx2d.fillStyle = '#0a0c10';
     ctx2d.fillRect(0, 0, w, h);
 
     const bars = recPeaks.slice(-260);
@@ -1014,7 +1529,7 @@
     const h = waveCanvas.height;
     const mid = h / 2;
     ctx2d.clearRect(0, 0, w, h);
-    ctx2d.fillStyle = '#0c0e12';
+    ctx2d.fillStyle = '#0a0c10';
     ctx2d.fillRect(0, 0, w, h);
 
     if (!activeTake || !activeTake.peaks.length) return;
@@ -1056,50 +1571,51 @@
     ctx2d.stroke();
   }
 
-  function getCanvasRatio(clientX) {
+  function getWaveRatio(clientX) {
     const rect = waveCanvas.getBoundingClientRect();
     const x = clientX - rect.left;
     return Math.max(0, Math.min(1, x / Math.max(1, rect.width)));
   }
 
-  function handlePointerDown(clientX) {
+  waveCanvas.addEventListener('pointerdown', e => {
     if (!activeTake || isRecording) return;
+    waveCanvas.setPointerCapture(e.pointerId);
     const rect = waveCanvas.getBoundingClientRect();
-    const x = clientX - rect.left;
+    const x = e.clientX - rect.left;
     const startPx = startRatio * rect.width;
     const endPx = endRatio * rect.width;
     const slop = 20;
 
-    if (Math.abs(x - startPx) <= slop) dragMode = 'START';
-    else if (Math.abs(x - endPx) <= slop) dragMode = 'END';
-    else dragMode = 'PLAYHEAD';
+    if (Math.abs(x - startPx) <= slop) waveDragMode = 'START';
+    else if (Math.abs(x - endPx) <= slop) waveDragMode = 'END';
+    else waveDragMode = 'PLAYHEAD';
 
-    handlePointerMove(clientX);
-  }
+    const ratio = getWaveRatio(e.clientX);
+    if (waveDragMode === 'START') startRatio = Math.min(ratio, endRatio - 0.01);
+    else if (waveDragMode === 'END') endRatio = Math.max(ratio, startRatio + 0.01);
+    else playheadRatio = ratio;
+    updateSelectionLabels();
+    drawWaveform();
+  });
 
-  function handlePointerMove(clientX) {
-    if (!dragMode || !activeTake) return;
-    const ratio = getCanvasRatio(clientX);
-    if (dragMode === 'START') {
+  waveCanvas.addEventListener('pointermove', e => {
+    if (!waveDragMode || !activeTake) return;
+    const ratio = getWaveRatio(e.clientX);
+    if (waveDragMode === 'START') {
       startRatio = Math.min(ratio, endRatio - 0.01);
       if (playheadRatio < startRatio) playheadRatio = startRatio;
-    } else if (dragMode === 'END') {
+    } else if (waveDragMode === 'END') {
       endRatio = Math.max(ratio, startRatio + 0.01);
       if (playheadRatio > endRatio) playheadRatio = endRatio;
-    } else if (dragMode === 'PLAYHEAD') {
+    } else {
       playheadRatio = ratio;
     }
     updateSelectionLabels();
     drawWaveform();
-  }
-
-  waveCanvas.addEventListener('pointerdown', e => {
-    waveCanvas.setPointerCapture(e.pointerId);
-    handlePointerDown(e.clientX);
   });
-  waveCanvas.addEventListener('pointermove', e => handlePointerMove(e.clientX));
-  waveCanvas.addEventListener('pointerup', () => { dragMode = null; });
-  waveCanvas.addEventListener('pointercancel', () => { dragMode = null; });
+
+  waveCanvas.addEventListener('pointerup', () => { waveDragMode = null; });
+  waveCanvas.addEventListener('pointercancel', () => { waveDragMode = null; });
 
   btnPlay.addEventListener('click', async () => {
     if (!activeTake) return;
@@ -1107,7 +1623,7 @@
       stopPlayback();
       return;
     }
-    statusText.textContent = 'Traitement EQ / Limiteur sortie...';
+    statusText.textContent = 'Calcul EQ Pro-Q & limiteur sortie...';
     const processed = processOutputBuffer(activeTake.left, activeTake.right);
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1127,7 +1643,14 @@
 
     const src = pbCtx.createBufferSource();
     src.buffer = buf;
-    src.connect(pbCtx.destination);
+
+    playAnalyser = pbCtx.createAnalyser();
+    playAnalyser.fftSize = 2048;
+    playAnalyser.smoothingTimeConstant = 0.78;
+    playSpectrum = new Uint8Array(playAnalyser.frequencyBinCount);
+
+    src.connect(playAnalyser);
+    playAnalyser.connect(pbCtx.destination);
 
     isPlaying = true;
     playSource = src;
@@ -1135,7 +1658,7 @@
     playStartOffsetSec = startOffset;
     playEndSec = outSec;
     btnPlay.textContent = '⏸ Stop lecture';
-    statusText.textContent = 'Lecture';
+    statusText.textContent = soloBandId ? 'Lecture (Solo bande EQ)' : 'Lecture';
 
     src.start(0, startOffset, Math.max(0.05, outSec - startOffset));
     src.onended = () => {
@@ -1150,6 +1673,7 @@
       const curSec = Math.min(playEndSec, playStartOffsetSec + elapsed);
       playheadRatio = curSec / Math.max(0.001, dur);
       drawWaveform();
+      drawEqGraph();
       if (curSec < playEndSec) rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -1158,11 +1682,16 @@
   btnCut.addEventListener('click', () => {
     if (!activeTake) return;
     stopPlayback();
+    const prevSolo = soloBandId;
+    soloBandId = null;
+
     const total = activeTake.left.length;
     const sIdx = Math.max(0, Math.min(total - 1, Math.floor(total * startRatio)));
     const eIdx = Math.max(sIdx + 1, Math.min(total, Math.floor(total * endRatio)));
 
     const processed = processOutputBuffer(activeTake.left, activeTake.right, sIdx, eIdx);
+    soloBandId = prevSolo;
+
     const cutTake = {
       name: `${activeTake.name}_cut`,
       left: processed.left,
@@ -1172,7 +1701,7 @@
     takesHistory.unshift(cutTake);
     renderTakesList();
     setActiveTake(cutTake);
-    statusText.textContent = 'Sélection coupée (avec EQ & limiteur)';
+    statusText.textContent = 'Sélection coupée (EQ + limiteur)';
   });
 
   function encodeWavBlob(left, right) {
@@ -1238,14 +1767,21 @@
 
   function exportWav(take) {
     statusText.textContent = 'Export WAV (EQ + limiteur sortie)...';
+    const prevSolo = soloBandId;
+    soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
+    soloBandId = prevSolo;
+
     const blob = encodeWavBlob(processed.left, processed.right);
     shareOrDownload(blob, `${take.name}.wav`);
   }
 
   async function exportMp3(take) {
     statusText.textContent = 'Préparation MP3 320 kbps...';
+    const prevSolo = soloBandId;
+    soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
+    soloBandId = prevSolo;
 
     if (!window.lamejs) {
       await new Promise(resolve => {
@@ -1290,6 +1826,9 @@
   btnExportWav.addEventListener('click', () => { if (activeTake) exportWav(activeTake); });
   btnExportMp3.addEventListener('click', () => { if (activeTake) exportMp3(activeTake); });
 
+  renderBandPills();
+  syncInspectorUI();
+  drawEqGraph();
   drawWaveform();
 })();
 </script>
