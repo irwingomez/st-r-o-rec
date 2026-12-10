@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>StereoRec 44.1 • Pro-Q EQ</title>
+<title>StereoRec 44.1 • Pro-Q 3</title>
 <style>
   :root {
-    --bg: #0f1115;
-    --panel: #171a20;
-    --panel-2: #1f242d;
+    --bg: #0c0e12;
+    --panel: #15181e;
+    --panel-2: #1d222b;
     --text: #eef1f5;
-    --muted: #9aa3b2;
+    --muted: #8e98aa;
     --accent: #00e5ff;
     --gold: #ffca28;
     --green: #00e676;
     --orange: #ff7a00;
     --amber: #ffb300;
     --red: #e53935;
-    --border: #2b313d;
+    --border: #282e3a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    padding: 12px;
+    padding: 10px;
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
@@ -31,7 +31,7 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 13px;
+    padding: 12px;
     margin-bottom: 12px;
   }
   .header {
@@ -42,7 +42,7 @@
   }
   .badge {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--accent);
     letter-spacing: 0.4px;
   }
@@ -53,14 +53,14 @@
   .vu-label {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--muted);
-    margin: 5px 0 3px;
+    margin: 4px 0 2px;
   }
   .vu-track {
-    height: 9px;
-    background: #090b0e;
-    border-radius: 6px;
+    height: 8px;
+    background: #080a0d;
+    border-radius: 5px;
     overflow: hidden;
     border: 1px solid var(--border);
   }
@@ -71,24 +71,25 @@
     transition: width 30ms linear;
   }
   .gr-bar {
-    height: 5px;
-    background: #090b0e;
-    border-radius: 4px;
+    height: 8px;
+    background: #080a0d;
+    border-radius: 5px;
     overflow: hidden;
-    margin-top: 6px;
+    border: 1px solid var(--border);
+    margin-top: 5px;
   }
   .gr-fill {
     height: 100%;
     width: 0%;
-    background: var(--orange);
-    transition: width 40ms linear;
+    background: linear-gradient(90deg, #ff9100, var(--red));
+    transition: width 35ms linear;
   }
   .controls-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 9px;
   }
   label.toggle {
     display: flex;
@@ -106,7 +107,7 @@
   input[type="range"] {
     width: 100%;
     accent-color: var(--accent);
-    margin: 4px 0 6px;
+    margin: 4px 0 4px;
   }
   select {
     background: var(--panel-2);
@@ -115,7 +116,7 @@
     border-radius: 8px;
     padding: 6px 8px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
   }
   button {
     border: none;
@@ -138,7 +139,7 @@
   }
   .btn-rec {
     width: 100%;
-    height: 54px;
+    height: 52px;
     font-size: 16px;
     background: var(--red);
     border: none;
@@ -149,7 +150,7 @@
   }
   .btn-pause {
     width: 100%;
-    height: 54px;
+    height: 52px;
     font-size: 14px;
     background: #374151;
     border: 1px solid var(--border);
@@ -170,76 +171,69 @@
   canvas {
     width: 100%;
     display: block;
-    background: #0a0c10;
-    border-radius: 8px;
+    background: #080a0e;
+    border-radius: 10px;
     border: 1px solid var(--border);
     touch-action: none;
   }
-  #eqCanvas { height: 210px; }
-  #waveCanvas { height: 118px; }
-  .band-pills {
+  #eqCanvas {
+    height: 290px;
+    cursor: crosshair;
+  }
+  #waveCanvas { height: 110px; }
+  .proq-bar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
-    margin: 9px 0 8px;
-    align-items: center;
-  }
-  .pill {
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .pill.active {
-    border-color: #fff;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.25);
-  }
-  .pill-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .eq-inspector {
     background: var(--panel-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px;
-    margin-top: 6px;
-  }
-  .inspector-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
+    padding: 8px 10px;
+    margin-top: 8px;
   }
   .mini-btn {
-    padding: 6px 9px;
+    padding: 6px 10px;
     font-size: 11px;
-    border-radius: 7px;
+    border-radius: 8px;
   }
   .mini-btn.solo-on {
     background: #d97706;
     border-color: #fbbf24;
   }
-  .eq-sliders {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-  }
-  .mini-ctrl label {
+  .thresh-inline {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
     font-size: 11px;
     color: var(--muted);
+    flex: 1;
+    min-width: 145px;
+  }
+  .thresh-inline input[type="range"] {
+    margin: 0;
+    flex: 1;
+  }
+  .limiter-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .limiter-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .gr-readout {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
   }
   .meta-line {
     display: flex;
@@ -281,12 +275,12 @@
     white-space: nowrap;
   }
   .take-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 7px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 6px; }
 </style>
 </head>
 <body>
 
-  <!-- 1. CAPTATION BRUTE -->
+  <!-- 1. ENREGISTREMENT BRUT -->
   <div class="card">
     <div class="header">
       <span class="badge">STÉRÉO REC • 44 100 Hz</span>
@@ -300,8 +294,8 @@
     <div class="vu-track"><div class="vu-fill" id="vuR"></div></div>
 
     <div class="controls-row">
-      <span style="font-size:12px; color:var(--muted);">Entrée brute (sans limiteur)</span>
-      <span id="gainLabel" style="font-size:13px; font-weight:700; color:var(--accent);">Gain entrée: +0 dB</span>
+      <span style="font-size:11px; color:var(--muted);">Entrée brute (sans limiteur)</span>
+      <span id="gainLabel" style="font-size:12px; font-weight:700; color:var(--accent);">Gain entrée: +0 dB</span>
     </div>
     <input type="range" id="gainSlider" min="0" max="24" step="1" value="0">
 
@@ -311,88 +305,60 @@
     </div>
   </div>
 
-  <!-- 2. EQ PARAMÉTRIQUE & DYNAMIQUE FAÇON PRO-Q 3 -->
+  <!-- 2. GRAPHE INTERACTIF FAÇON FABFILTER PRO-Q 3 + LIMITEUR DE SORTIE -->
   <div class="card">
     <div class="header" style="margin-bottom:6px;">
-      <span class="badge">PRO-Q PARAMETRIC & DYNAMIC EQ</span>
+      <span class="badge">PRO-Q 3 • GRAPHE TACTILE</span>
       <div style="display:flex; gap:10px; align-items:center;">
         <label class="toggle">
           <input type="checkbox" id="eqActiveToggle" checked>
           <span>EQ On</span>
         </label>
-        <button id="btnAddBand" class="mini-btn" style="background:#1e3a5f; border-color:#2b5891;">+ Bande</button>
+        <button id="btnResetEq" class="mini-btn">Reset</button>
       </div>
     </div>
 
-    <canvas id="eqCanvas" width="720" height="210"></canvas>
+    <canvas id="eqCanvas" width="760" height="290"></canvas>
 
-    <div class="band-pills" id="bandPills"></div>
+    <!-- Barre du point sélectionné -->
+    <div class="proq-bar" id="proqBar">
+      <span id="selBandBadge" style="font-size:12px; font-weight:800; color:#00e5ff;">#1</span>
+      <select id="bandTypeSelect">
+        <option value="peaking">Bell</option>
+        <option value="lowshelf">Low Shelf</option>
+        <option value="highshelf">High Shelf</option>
+        <option value="highpass">Low Cut</option>
+        <option value="lowpass">High Cut</option>
+        <option value="notch">Notch</option>
+      </select>
+      <button id="btnSoloBand" class="mini-btn">🎧 Solo</button>
+      <button id="btnToggleBand" class="mini-btn">On</button>
+      <button id="btnDelBand" class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;">✕</button>
 
-    <div class="eq-inspector" id="eqInspector">
-      <div class="inspector-top">
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span id="selBandBadge" style="font-size:12px; font-weight:800;">Bande 1</span>
-          <select id="bandTypeSelect">
-            <option value="peaking">Bell (Cloche)</option>
-            <option value="lowshelf">Low Shelf</option>
-            <option value="highshelf">High Shelf</option>
-            <option value="highpass">Low Cut (HPF)</option>
-            <option value="lowpass">High Cut (LPF)</option>
-            <option value="notch">Notch</option>
-          </select>
-        </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button id="btnSoloBand" class="mini-btn">🎧 Solo</button>
-          <button id="btnToggleBand" class="mini-btn">On/Off</button>
-          <button id="btnDelBand" class="mini-btn" style="background:#5c1d1d; border-color:#8a2c2c;">✕</button>
-        </div>
-      </div>
-
-      <div class="eq-sliders">
-        <div class="mini-ctrl">
-          <label><span>Fréquence</span><span id="lblFreq">80 Hz</span></label>
-          <input type="range" id="slFreq" min="0" max="1000" step="1" value="200">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Gain Statique</span><span id="lblGain">0.0 dB</span></label>
-          <input type="range" id="slGain" min="-18" max="18" step="0.5" value="0">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Q (Largeur)</span><span id="lblQ">1.20</span></label>
-          <input type="range" id="slQ" min="0.2" max="12" step="0.05" value="1.2">
-        </div>
-      </div>
-
-      <div class="eq-sliders" style="margin-top:4px; border-top:1px solid var(--border); padding-top:8px;">
-        <div class="mini-ctrl">
-          <label><span>Dyn Range</span><span id="lblDynRange">-6.0 dB</span></label>
-          <input type="range" id="slDynRange" min="-18" max="12" step="0.5" value="-6">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Dyn Seuil</span><span id="lblDynThresh">-20 dB</span></label>
-          <input type="range" id="slDynThresh" min="-48" max="-2" step="1" value="-20">
-        </div>
-        <div class="mini-ctrl">
-          <label><span>Action Dyn</span><span id="lblDynMeter" style="color:var(--accent);">0.0 dB</span></label>
-          <div class="gr-bar" style="margin-top:9px; height:8px;">
-            <div class="gr-fill" id="bandDynBar" style="background:var(--accent);"></div>
-          </div>
-        </div>
+      <div class="thresh-inline">
+        <span>Seuil Dyn:</span>
+        <input type="range" id="slDynThresh" min="-48" max="-2" step="1" value="-20">
+        <span id="lblDynThresh" style="font-weight:700; color:var(--text); min-width:42px;">-20 dB</span>
       </div>
     </div>
 
     <div class="hint">
-      Glisse un point sur le graphe pour régler <b>Fréquence & Gain</b> • Pince à 2 doigts (ou molette) pour le <b>Q</b> • <b>Solo</b> pour isoler la fréquence.
+      <b>Double-tap / double-clic</b> sur la courbe pour ajouter autant de points que tu veux • <b>Glisse</b> un point (Hz/dB), les poignées <b>&lt; &gt;</b> ou <b>pince à 2 doigts</b> pour le <b>Q</b>, et l'anneau vertical pour la <b>Dyn</b>.
     </div>
 
-    <div class="controls-row">
-      <label class="toggle">
-        <input type="checkbox" id="outLimiterToggle" checked>
-        <span>Limiteur sortie / export (-1.5 dB)</span>
-      </label>
-      <span id="outGrText" style="font-size:12px; font-weight:700; color:var(--orange);">Lim: 0.0 dB</span>
+    <!-- Limiteur de sortie / export réglable + réduction de gain (GR) -->
+    <div class="limiter-box">
+      <div class="limiter-top">
+        <label class="toggle">
+          <input type="checkbox" id="outLimiterToggle" checked>
+          <span>Limiteur sortie / export</span>
+        </label>
+        <span id="limiterCeilingLbl" style="font-size:12px; font-weight:700; color:var(--text);">Plafond: -1.5 dB</span>
+        <span id="outGrText" class="gr-readout">GR: 0.0 dB (max 0.0 dB)</span>
+      </div>
+      <input type="range" id="limiterCeilingSlider" min="-9" max="0" step="0.5" value="-1.5">
+      <div class="gr-bar"><div class="gr-fill" id="outGrBar"></div></div>
     </div>
-    <div class="gr-bar"><div class="gr-fill" id="outGrBar"></div></div>
   </div>
 
   <!-- 3. LECTURE / DÉCOUPE / EXPORT -->
@@ -403,7 +369,7 @@
       <span id="durationLabel">Durée: 0.0s</span>
     </div>
 
-    <canvas id="waveCanvas" width="720" height="118"></canvas>
+    <canvas id="waveCanvas" width="760" height="110"></canvas>
 
     <div class="grid-2">
       <button id="btnPlay" disabled>▶ Écouter sélection</button>
@@ -416,7 +382,7 @@
     </div>
   </div>
 
-  <!-- 4. HISTORIQUE DES PRISES -->
+  <!-- 4. PRISES -->
   <div class="card">
     <div class="header" style="margin-bottom:4px;">
       <span class="badge">PRISES DE LA SESSION</span>
@@ -431,7 +397,11 @@
   const MIN_FREQ = 20;
   const MAX_FREQ = 20000;
   const MAX_DB = 18;
-  const BAND_COLORS = ['#00e5ff', '#ff7a00', '#00e676', '#e040fb', '#ffea00', '#448aff', '#ff5252', '#69f0ae'];
+  const BAND_COLORS = [
+    '#00e5ff', '#ff7a00', '#00e676', '#e040fb', '#ffea00',
+    '#448aff', '#ff5252', '#69f0ae', '#ff80ab', '#64ffda',
+    '#ffd180', '#b388ff', '#84ffff', '#ccff90', '#ff9e80'
+  ];
 
   let audioCtx = null;
   let mediaStream = null;
@@ -456,26 +426,29 @@
   let playSource = null;
   let playAnalyser = null;
   let playSpectrum = null;
+  let playGrFrames = null;
+  let playPeakGrDb = 0;
   let playStartTime = 0;
   let playStartOffsetSec = 0;
   let playEndSec = 0;
   let rafId = null;
   let waveDragMode = null;
 
-  // Bandes paramétriques & dynamiques (type Pro-Q 3)
   let bands = [
-    { id: 1, enabled: true, type: 'peaking', freq: 85, gain: 0, q: 1.4, dynRange: -7, dynThresh: -20, color: BAND_COLORS[0], lastDynDb: 0 },
-    { id: 2, enabled: true, type: 'peaking', freq: 420, gain: 0, q: 1.8, dynRange: -5, dynThresh: -20, color: BAND_COLORS[1], lastDynDb: 0 },
-    { id: 3, enabled: true, type: 'peaking', freq: 3800, gain: 0, q: 1.6, dynRange: -5, dynThresh: -22, color: BAND_COLORS[2], lastDynDb: 0 }
+    { id: 1, enabled: true, type: 'peaking', freq: 90, gain: 0, q: 1.4, dynRange: -6, dynThresh: -20, color: BAND_COLORS[0] },
+    { id: 2, enabled: true, type: 'peaking', freq: 450, gain: 0, q: 1.8, dynRange: -5, dynThresh: -20, color: BAND_COLORS[1] },
+    { id: 3, enabled: true, type: 'peaking', freq: 3600, gain: 0, q: 1.5, dynRange: -5, dynThresh: -22, color: BAND_COLORS[2] }
   ];
   let selectedBandId = 1;
   let soloBandId = null;
   let nextBandId = 4;
 
-  // Interaction tactile sur le graphe EQ
+  let eqDragMode = null;
   let eqDraggingBandId = null;
   let pinchStartDist = null;
   let pinchStartQ = null;
+  let lastTapTime = 0;
+  let lastTapPos = null;
 
   const $ = id => document.getElementById(id);
   const btnRec = $('btnRec');
@@ -488,32 +461,22 @@
   const outGrBar = $('outGrBar');
   const outGrText = $('outGrText');
   const outLimiterToggle = $('outLimiterToggle');
+  const limiterCeilingSlider = $('limiterCeilingSlider');
+  const limiterCeilingLbl = $('limiterCeilingLbl');
   const eqActiveToggle = $('eqActiveToggle');
+  const btnResetEq = $('btnResetEq');
   const gainSlider = $('gainSlider');
   const gainLabel = $('gainLabel');
 
   const eqCanvas = $('eqCanvas');
   const eqCtx = eqCanvas.getContext('2d');
-  const bandPills = $('bandPills');
-  const btnAddBand = $('btnAddBand');
   const selBandBadge = $('selBandBadge');
   const bandTypeSelect = $('bandTypeSelect');
   const btnSoloBand = $('btnSoloBand');
   const btnToggleBand = $('btnToggleBand');
   const btnDelBand = $('btnDelBand');
-
-  const slFreq = $('slFreq');
-  const slGain = $('slGain');
-  const slQ = $('slQ');
-  const slDynRange = $('slDynRange');
   const slDynThresh = $('slDynThresh');
-  const lblFreq = $('lblFreq');
-  const lblGain = $('lblGain');
-  const lblQ = $('lblQ');
-  const lblDynRange = $('lblDynRange');
   const lblDynThresh = $('lblDynThresh');
-  const lblDynMeter = $('lblDynMeter');
-  const bandDynBar = $('bandDynBar');
 
   const waveCanvas = $('waveCanvas');
   const ctx2d = waveCanvas.getContext('2d');
@@ -531,6 +494,19 @@
     gainLabel.textContent = `Gain entrée: +${gainSlider.value} dB`;
   });
 
+  function updateLimiterCeilingLabel() {
+    const val = Number(limiterCeilingSlider.value);
+    limiterCeilingLbl.textContent = `Plafond: ${val.toFixed(1)} dB`;
+  }
+  limiterCeilingSlider.addEventListener('input', () => {
+    updateLimiterCeilingLabel();
+    if (!isPlaying) {
+      outGrText.textContent = 'GR: 0.0 dB (max 0.0 dB)';
+      outGrBar.style.width = '0%';
+    }
+  });
+  updateLimiterCeilingLabel();
+
   function dbToLinear(db) { return Math.pow(10, db / 20); }
   function linearToDb(v) { return v <= 1e-6 ? -120 : 20 * Math.log10(v); }
   function formatDb(v) {
@@ -541,7 +517,6 @@
     return f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 1 : 2)} kHz` : `${Math.round(f)} Hz`;
   }
 
-  // Conversions logarithmiques fréquence <-> X [0..1]
   function freqToNorm(freq) {
     const clamped = Math.max(MIN_FREQ, Math.min(MAX_FREQ, freq));
     return Math.log10(clamped / MIN_FREQ) / Math.log10(MAX_FREQ / MIN_FREQ);
@@ -562,7 +537,19 @@
     return bands.find(b => b.id === selectedBandId) || bands[0] || null;
   }
 
-  // Calcul des coefficients Biquad standards (Audio EQ Cookbook)
+  function getQHandleOffsetPx(q, canvasWidth) {
+    const t = (Math.log10(Math.max(0.2, Math.min(12, q))) - Math.log10(0.2)) / (Math.log10(12) - Math.log10(0.2));
+    return (1 - t) * (canvasWidth * 0.13) + 22;
+  }
+  function offsetPxToQ(offsetPx, canvasWidth) {
+    const maxOff = canvasWidth * 0.13 + 22;
+    const minOff = 22;
+    const clamped = Math.max(minOff, Math.min(maxOff, offsetPx));
+    const t = 1 - ((clamped - minOff) / (maxOff - minOff));
+    const logQ = Math.log10(0.2) + t * (Math.log10(12) - Math.log10(0.2));
+    return Math.max(0.2, Math.min(12, Math.pow(10, logQ)));
+  }
+
   function getBiquadCoeffs(type, freq, q, gainDb, sampleRate = SAMPLE_RATE) {
     const f0 = Math.max(15, Math.min(sampleRate * 0.48, freq));
     const Q = Math.max(0.15, Math.min(20, q));
@@ -627,16 +614,9 @@
       a2 = 1 - alpha;
     }
 
-    return {
-      b0: b0 / a0,
-      b1: b1 / a0,
-      b2: b2 / a0,
-      a1: a1 / a0,
-      a2: a2 / a0
-    };
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
   }
 
-  // Réponse en magnitude d'un biquad à la fréquence f (en dB)
   function evalBiquadDb(coeffs, freq, sampleRate = SAMPLE_RATE) {
     const w = (2 * Math.PI * freq) / sampleRate;
     const cosW = Math.cos(w), sinW = Math.sin(w);
@@ -666,7 +646,6 @@
     return out;
   }
 
-  // Détection d'enveloppe dynamique sur une bande
   function computeBandDynamicCurve(left, right, band, sampleRate = SAMPLE_RATE) {
     const n = left.length;
     const curve = new Float32Array(n);
@@ -689,11 +668,9 @@
       const db = linearToDb(env);
       if (db > band.dynThresh) {
         const over = db - band.dynThresh;
-        if (band.dynRange < 0) {
-          curve[i] = Math.max(band.dynRange, -over * 0.65);
-        } else {
-          curve[i] = Math.min(band.dynRange, over * 0.65);
-        }
+        curve[i] = band.dynRange < 0
+          ? Math.max(band.dynRange, -over * 0.65)
+          : Math.min(band.dynRange, over * 0.65);
       } else {
         curve[i] = 0;
       }
@@ -701,20 +678,22 @@
     return curve;
   }
 
-  // Traitement complet de sortie : Solo éventuel + EQ paramétrique/dynamique + Limiteur de sortie (-1.5 dB)
+  // Retourne aussi grFrames (réduction en dB par bloc de 1024 échantillons) et peakGrDb
   function processOutputBuffer(leftSrc, rightSrc, startIdx = 0, endIdx = leftSrc.length) {
     let L = leftSrc.slice(startIdx, endIdx);
     let R = rightSrc.slice(startIdx, endIdx);
-    if (L.length === 0) return { left: L, right: R };
+    const grStep = 1024;
+    const grFrames = new Float32Array(Math.ceil(Math.max(1, L.length) / grStep));
+    let peakGrDb = 0;
 
-    // Mode Solo d'une bande pour repérer une fréquence
+    if (L.length === 0) return { left: L, right: R, grFrames, peakGrDb };
+
     if (soloBandId !== null) {
       const sb = bands.find(b => b.id === soloBandId);
       if (sb) {
-        const soloCoeffs = getBiquadCoeffs('bandpass', sb.freq, Math.max(1.2, sb.q * 1.4), 0, SAMPLE_RATE);
+        const soloCoeffs = getBiquadCoeffs('bandpass', sb.freq, Math.max(1.2, sb.q * 1.35), 0, SAMPLE_RATE);
         L = runBiquad(L, soloCoeffs);
         R = runBiquad(R, soloCoeffs);
-        // Compensation de gain douce sur le bandpass solo
         for (let i = 0; i < L.length; i++) {
           L[i] *= 2.2;
           R[i] *= 2.2;
@@ -723,9 +702,7 @@
     } else if (eqActiveToggle.checked) {
       const block = 512;
       for (const band of bands) {
-        band.lastDynDb = 0;
         if (!band.enabled) continue;
-
         const isCutOrNotch = (band.type === 'highpass' || band.type === 'lowpass' || band.type === 'notch');
         const hasDynamic = !isCutOrNotch && Math.abs(band.dynRange) >= 0.05;
 
@@ -738,7 +715,6 @@
           const dynCurve = computeBandDynamicCurve(L, R, band, SAMPLE_RATE);
           const outL = new Float32Array(L.length);
           const outR = new Float32Array(R.length);
-          let peakDyn = 0;
 
           for (let i = 0; i < L.length; i += block) {
             const end = Math.min(L.length, i + block);
@@ -746,8 +722,6 @@
             for (let k = i; k < end; k++) {
               if (Math.abs(dynCurve[k]) > Math.abs(extrema)) extrema = dynCurve[k];
             }
-            if (Math.abs(extrema) > Math.abs(peakDyn)) peakDyn = extrema;
-
             const totalGain = Math.max(-24, Math.min(24, band.gain + extrema));
             if (Math.abs(totalGain) < 0.05) {
               outL.set(L.subarray(i, end), i);
@@ -758,97 +732,64 @@
               outR.set(runBiquad(R.subarray(i, end), coeffs), i);
             }
           }
-          band.lastDynDb = peakDyn;
           L = outL;
           R = outR;
         }
       }
     }
 
-    syncInspectorUI();
-
-    // Limiteur de sortie / export uniquement (-1.5 dB)
-    let maxLimiterGrDb = 0;
     if (outLimiterToggle.checked) {
-      const ceilingLin = dbToLinear(-1.5);
+      const ceilingDb = Number(limiterCeilingSlider.value);
+      const ceilingLin = dbToLinear(ceilingDb);
       const releaseCoeff = Math.exp(-1 / (SAMPLE_RATE * 0.1));
       let env = 0;
+
       for (let i = 0; i < L.length; i++) {
         const peak = Math.max(Math.abs(L[i]), Math.abs(R[i]));
         if (peak > env) env = peak;
         else env = env * releaseCoeff + peak * (1 - releaseCoeff);
 
-        if (env > ceilingLin) {
+        let grDb = 0;
+        if (env > ceilingLin && env > 1e-7) {
           const gr = ceilingLin / env;
           L[i] *= gr;
           R[i] *= gr;
-          const grDb = Math.abs(linearToDb(gr));
-          if (grDb > maxLimiterGrDb) maxLimiterGrDb = grDb;
+          grDb = Math.max(0, Math.abs(linearToDb(gr)));
+          if (grDb > peakGrDb) peakGrDb = grDb;
         }
+
+        const fIdx = Math.floor(i / grStep);
+        if (grDb > grFrames[fIdx]) grFrames[fIdx] = grDb;
       }
     }
-
-    outGrText.textContent = `Lim: ${maxLimiterGrDb.toFixed(1)} dB`;
-    outGrBar.style.width = `${Math.min(100, maxLimiterGrDb * 8)}%`;
 
     for (let i = 0; i < L.length; i++) {
       L[i] = Math.max(-1, Math.min(1, L[i]));
       R[i] = Math.max(-1, Math.min(1, R[i]));
     }
-    return { left: L, right: R };
+    return { left: L, right: R, grFrames, peakGrDb };
   }
 
-  // --- UI & GRAPHE PARAMÉTRIQUE PRO-Q ---
-  function renderBandPills() {
-    bandPills.innerHTML = '';
-    bands.forEach((b, i) => {
-      const btn = document.createElement('button');
-      btn.className = 'pill' + (b.id === selectedBandId ? ' active' : '');
-      btn.style.opacity = b.enabled ? '1' : '0.45';
-      btn.innerHTML = `<span class="pill-dot" style="background:${b.color}"></span>#${i + 1} ${formatFreq(b.freq)}`;
-      btn.addEventListener('click', () => {
-        selectedBandId = b.id;
-        if (soloBandId !== null && soloBandId !== b.id) soloBandId = b.id;
-        renderBandPills();
-        syncInspectorUI();
-        drawEqGraph();
-      });
-      bandPills.appendChild(btn);
-    });
+  function updateLimiterReadout(currentGrDb, maxGrDb) {
+    outGrText.textContent = `GR: ${currentGrDb.toFixed(1)} dB (max ${maxGrDb.toFixed(1)} dB)`;
+    outGrBar.style.width = `${Math.min(100, currentGrDb * 7)}%`;
   }
 
-  function syncInspectorUI() {
+  function syncProQBar() {
     const b = getSelectedBand();
     if (!b) return;
     const idx = bands.findIndex(x => x.id === b.id);
-    selBandBadge.textContent = `Bande #${idx + 1}`;
+    selBandBadge.textContent = `#${idx + 1}`;
     selBandBadge.style.color = b.color;
     bandTypeSelect.value = b.type;
-
-    slFreq.value = Math.round(freqToNorm(b.freq) * 1000);
-    slGain.value = b.gain;
-    slQ.value = b.q;
-    slDynRange.value = b.dynRange;
     slDynThresh.value = b.dynThresh;
-
-    lblFreq.textContent = formatFreq(b.freq);
-    lblGain.textContent = `${b.gain >= 0 ? '+' : ''}${b.gain.toFixed(1)} dB`;
-    lblQ.textContent = b.q.toFixed(2);
-    lblDynRange.textContent = `${b.dynRange >= 0 ? '+' : ''}${b.dynRange.toFixed(1)} dB`;
     lblDynThresh.textContent = `${b.dynThresh} dB`;
 
-    const d = b.lastDynDb || 0;
-    lblDynMeter.textContent = `${d >= 0 ? '+' : ''}${d.toFixed(1)} dB`;
-    bandDynBar.style.width = `${Math.min(100, Math.abs(d) * 5.5)}%`;
-
     const isCutOrNotch = (b.type === 'highpass' || b.type === 'lowpass' || b.type === 'notch');
-    slGain.disabled = isCutOrNotch;
-    slDynRange.disabled = isCutOrNotch;
     slDynThresh.disabled = isCutOrNotch;
-
     btnSoloBand.classList.toggle('solo-on', soloBandId === b.id);
-    btnToggleBand.textContent = b.enabled ? 'Actif' : 'Bypass';
-    btnToggleBand.style.opacity = b.enabled ? '1' : '0.5';
+    btnToggleBand.textContent = b.enabled ? 'On' : 'Off';
+    btnToggleBand.style.opacity = b.enabled ? '1' : '0.45';
     btnDelBand.disabled = bands.length <= 1;
   }
 
@@ -856,40 +797,7 @@
     const b = getSelectedBand();
     if (!b) return;
     b.type = bandTypeSelect.value;
-    syncInspectorUI();
-    drawEqGraph();
-  });
-
-  slFreq.addEventListener('input', () => {
-    const b = getSelectedBand();
-    if (!b) return;
-    b.freq = normToFreq(Number(slFreq.value) / 1000);
-    renderBandPills();
-    syncInspectorUI();
-    drawEqGraph();
-  });
-
-  slGain.addEventListener('input', () => {
-    const b = getSelectedBand();
-    if (!b) return;
-    b.gain = Number(slGain.value);
-    syncInspectorUI();
-    drawEqGraph();
-  });
-
-  slQ.addEventListener('input', () => {
-    const b = getSelectedBand();
-    if (!b) return;
-    b.q = Number(slQ.value);
-    syncInspectorUI();
-    drawEqGraph();
-  });
-
-  slDynRange.addEventListener('input', () => {
-    const b = getSelectedBand();
-    if (!b) return;
-    b.dynRange = Number(slDynRange.value);
-    syncInspectorUI();
+    syncProQBar();
     drawEqGraph();
   });
 
@@ -897,15 +805,14 @@
     const b = getSelectedBand();
     if (!b) return;
     b.dynThresh = Number(slDynThresh.value);
-    syncInspectorUI();
-    drawEqGraph();
+    lblDynThresh.textContent = `${b.dynThresh} dB`;
   });
 
   btnSoloBand.addEventListener('click', () => {
     const b = getSelectedBand();
     if (!b) return;
     soloBandId = (soloBandId === b.id) ? null : b.id;
-    syncInspectorUI();
+    syncProQBar();
     drawEqGraph();
   });
 
@@ -913,8 +820,7 @@
     const b = getSelectedBand();
     if (!b) return;
     b.enabled = !b.enabled;
-    renderBandPills();
-    syncInspectorUI();
+    syncProQBar();
     drawEqGraph();
   });
 
@@ -923,49 +829,39 @@
     bands = bands.filter(b => b.id !== selectedBandId);
     if (soloBandId === selectedBandId) soloBandId = null;
     selectedBandId = bands[0].id;
-    renderBandPills();
-    syncInspectorUI();
+    syncProQBar();
     drawEqGraph();
   });
 
-  btnAddBand.addEventListener('click', () => {
-    if (bands.length >= 8) return;
-    const color = BAND_COLORS[(nextBandId - 1) % BAND_COLORS.length];
-    const newBand = {
-      id: nextBandId++,
-      enabled: true,
-      type: 'peaking',
-      freq: 1000,
-      gain: 0,
-      q: 1.5,
-      dynRange: -4,
-      dynThresh: -20,
-      color,
-      lastDynDb: 0
-    };
-    bands.push(newBand);
-    selectedBandId = newBand.id;
-    renderBandPills();
-    syncInspectorUI();
+  btnResetEq.addEventListener('click', () => {
+    bands = [
+      { id: 1, enabled: true, type: 'peaking', freq: 90, gain: 0, q: 1.4, dynRange: 0, dynThresh: -20, color: BAND_COLORS[0] },
+      { id: 2, enabled: true, type: 'peaking', freq: 450, gain: 0, q: 1.8, dynRange: 0, dynThresh: -20, color: BAND_COLORS[1] },
+      { id: 3, enabled: true, type: 'peaking', freq: 3600, gain: 0, q: 1.5, dynRange: 0, dynThresh: -22, color: BAND_COLORS[2] }
+    ];
+    nextBandId = 4;
+    selectedBandId = 1;
+    soloBandId = null;
+    syncProQBar();
     drawEqGraph();
   });
 
   eqActiveToggle.addEventListener('change', drawEqGraph);
 
+  // --- DESSIN DU GRAPHE FABFILTER PRO-Q 3 ---
   function drawEqGraph() {
     const w = eqCanvas.width;
     const h = eqCanvas.height;
     eqCtx.clearRect(0, 0, w, h);
-    eqCtx.fillStyle = '#090b0f';
+    eqCtx.fillStyle = '#080a0e';
     eqCtx.fillRect(0, 0, w, h);
 
-    // 1. Grille fréquences logarithmique
     const gridFreqs = [30, 50, 80, 100, 200, 300, 500, 800, 1000, 2000, 3000, 5000, 8000, 10000, 16000];
     eqCtx.font = '11px system-ui, sans-serif';
     eqCtx.textAlign = 'center';
     gridFreqs.forEach(f => {
       const x = freqToNorm(f) * w;
-      eqCtx.strokeStyle = (f === 100 || f === 1000 || f === 10000) ? '#272e3a' : '#181c24';
+      eqCtx.strokeStyle = (f === 100 || f === 1000 || f === 10000) ? '#252c38' : '#141820';
       eqCtx.lineWidth = 1;
       eqCtx.beginPath();
       eqCtx.moveTo(x, 0);
@@ -973,28 +869,26 @@
       eqCtx.stroke();
 
       if ([50, 100, 200, 500, 1000, 2000, 5000, 10000].includes(f)) {
-        eqCtx.fillStyle = '#6c7689';
-        eqCtx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, x, h - 5);
+        eqCtx.fillStyle = '#687387';
+        eqCtx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, x, h - 6);
       }
     });
 
-    // 2. Grille dB horizontale
     const gridDbs = [-12, -6, 0, 6, 12];
     eqCtx.textAlign = 'left';
     gridDbs.forEach(db => {
       const y = gainToNorm(db) * h;
-      eqCtx.strokeStyle = db === 0 ? '#323a49' : '#181c24';
+      eqCtx.strokeStyle = db === 0 ? '#313a49' : '#141820';
       eqCtx.lineWidth = db === 0 ? 1.5 : 1;
       eqCtx.beginPath();
       eqCtx.moveTo(0, y);
       eqCtx.lineTo(w, y);
       eqCtx.stroke();
 
-      eqCtx.fillStyle = '#6c7689';
-      eqCtx.fillText(`${db > 0 ? '+' : ''}${db}`, 5, y - 3);
+      eqCtx.fillStyle = '#687387';
+      eqCtx.fillText(`${db > 0 ? '+' : ''}${db} dB`, 6, y - 4);
     });
 
-    // 3. Analyseur de spectre FFT en temps réel (si enregistrement ou lecture)
     const activeAnalyser = isRecording ? liveAnalyser : (isPlaying ? playAnalyser : null);
     const activeBuf = isRecording ? liveSpectrum : (isPlaying ? playSpectrum : null);
     if (activeAnalyser && activeBuf) {
@@ -1012,16 +906,16 @@
       }
       eqCtx.lineTo(w, h);
       eqCtx.closePath();
-      eqCtx.fillStyle = 'rgba(0, 229, 255, 0.11)';
+      eqCtx.fillStyle = 'rgba(0, 229, 255, 0.10)';
       eqCtx.fill();
-      eqCtx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+      eqCtx.strokeStyle = 'rgba(0, 229, 255, 0.32)';
       eqCtx.lineWidth = 1;
       eqCtx.stroke();
     }
 
-    // 4. Courbes des bandes individuelles + courbe globale
-    const steps = 180;
+    const steps = 220;
     const totalCurve = new Float32Array(steps + 1);
+    const zeroY = gainToNorm(0) * h;
     const activeBands = eqActiveToggle.checked ? bands.filter(b => b.enabled) : [];
 
     activeBands.forEach(band => {
@@ -1029,6 +923,19 @@
       const isSelected = band.id === selectedBandId;
 
       if (isSelected) {
+        eqCtx.beginPath();
+        eqCtx.moveTo(0, zeroY);
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * w;
+          const f = normToFreq(i / steps);
+          const db = evalBiquadDb(coeffs, f, SAMPLE_RATE);
+          eqCtx.lineTo(x, gainToNorm(db) * h);
+        }
+        eqCtx.lineTo(w, zeroY);
+        eqCtx.closePath();
+        eqCtx.fillStyle = band.color + '22';
+        eqCtx.fill();
+
         eqCtx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const x = (i / steps) * w;
@@ -1038,7 +945,7 @@
           if (i === 0) eqCtx.moveTo(x, y);
           else eqCtx.lineTo(x, y);
         }
-        eqCtx.strokeStyle = band.color + '88';
+        eqCtx.strokeStyle = band.color + 'aa';
         eqCtx.lineWidth = 1.5;
         eqCtx.stroke();
       }
@@ -1049,7 +956,16 @@
       }
     });
 
-    // Courbe résultante globale (style doré Pro-Q)
+    eqCtx.beginPath();
+    eqCtx.moveTo(0, zeroY);
+    for (let i = 0; i <= steps; i++) {
+      eqCtx.lineTo((i / steps) * w, gainToNorm(totalCurve[i]) * h);
+    }
+    eqCtx.lineTo(w, zeroY);
+    eqCtx.closePath();
+    eqCtx.fillStyle = eqActiveToggle.checked ? 'rgba(255, 202, 40, 0.12)' : 'rgba(100, 110, 130, 0.08)';
+    eqCtx.fill();
+
     eqCtx.beginPath();
     for (let i = 0; i <= steps; i++) {
       const x = (i / steps) * w;
@@ -1058,10 +974,9 @@
       else eqCtx.lineTo(x, y);
     }
     eqCtx.strokeStyle = eqActiveToggle.checked ? '#ffca28' : '#555e70';
-    eqCtx.lineWidth = 2.5;
+    eqCtx.lineWidth = 2.6;
     eqCtx.stroke();
 
-    // 5. Nœuds interactifs + indicateur de plage dynamique
     bands.forEach((band, idx) => {
       const nx = freqToNorm(band.freq) * w;
       const isCutOrNotch = (band.type === 'highpass' || band.type === 'lowpass' || band.type === 'notch');
@@ -1069,36 +984,124 @@
       const ny = gainToNorm(displayGain) * h;
       const isSelected = band.id === selectedBandId;
 
-      // Barre verticale indiquant la plage dynamique (Dyn Range)
-      if (!isCutOrNotch && Math.abs(band.dynRange) >= 0.1 && band.enabled) {
-        const dynEndY = gainToNorm(displayGain + band.dynRange) * h;
-        eqCtx.strokeStyle = band.color;
-        eqCtx.lineWidth = 3;
+      if (isSelected) {
+        const qOff = getQHandleOffsetPx(band.q, w);
+        const leftHx = Math.max(12, nx - qOff);
+        const rightHx = Math.min(w - 12, nx + qOff);
+
+        eqCtx.strokeStyle = band.color + '88';
+        eqCtx.lineWidth = 1.5;
+        eqCtx.setLineDash([4, 3]);
         eqCtx.beginPath();
-        eqCtx.moveTo(nx, ny);
-        eqCtx.lineTo(nx, dynEndY);
+        eqCtx.moveTo(leftHx, ny);
+        eqCtx.lineTo(rightHx, ny);
         eqCtx.stroke();
+        eqCtx.setLineDash([]);
+
+        [leftHx, rightHx].forEach(hx => {
+          eqCtx.beginPath();
+          eqCtx.moveTo(hx, ny - 7);
+          eqCtx.lineTo(hx + 7, ny);
+          eqCtx.lineTo(hx, ny + 7);
+          eqCtx.lineTo(hx - 7, ny);
+          eqCtx.closePath();
+          eqCtx.fillStyle = '#15181e';
+          eqCtx.fill();
+          eqCtx.lineWidth = 2;
+          eqCtx.strokeStyle = band.color;
+          eqCtx.stroke();
+        });
+
+        if (!isCutOrNotch) {
+          const dynGainTarget = Math.max(-MAX_DB, Math.min(MAX_DB, displayGain + band.dynRange));
+          let dynY = gainToNorm(dynGainTarget) * h;
+          if (Math.abs(dynY - ny) < 22) {
+            dynY = Math.min(h - 14, ny + 26);
+          }
+
+          eqCtx.strokeStyle = band.color;
+          eqCtx.lineWidth = 2.5;
+          eqCtx.beginPath();
+          eqCtx.moveTo(nx, ny);
+          eqCtx.lineTo(nx, dynY);
+          eqCtx.stroke();
+
+          eqCtx.beginPath();
+          eqCtx.arc(nx, dynY, 6, 0, Math.PI * 2);
+          eqCtx.fillStyle = '#0c0e12';
+          eqCtx.fill();
+          eqCtx.lineWidth = 2;
+          eqCtx.strokeStyle = band.color;
+          eqCtx.stroke();
+        }
       }
 
-      // Pastille du nœud
       eqCtx.beginPath();
-      eqCtx.arc(nx, ny, isSelected ? 11 : 8, 0, Math.PI * 2);
+      eqCtx.arc(nx, ny, isSelected ? 13 : 9, 0, Math.PI * 2);
       eqCtx.fillStyle = band.enabled ? band.color : '#3a4252';
       eqCtx.fill();
       eqCtx.lineWidth = isSelected ? 2.5 : 1.5;
-      eqCtx.strokeStyle = isSelected ? '#ffffff' : '#0f1115';
+      eqCtx.strokeStyle = isSelected ? '#ffffff' : '#0c0e12';
       eqCtx.stroke();
 
-      eqCtx.fillStyle = '#0a0c10';
-      eqCtx.font = 'bold 10px system-ui, sans-serif';
+      eqCtx.fillStyle = '#080a0e';
+      eqCtx.font = 'bold 11px system-ui, sans-serif';
       eqCtx.textAlign = 'center';
       eqCtx.textBaseline = 'middle';
       eqCtx.fillText(`${idx + 1}`, nx, ny + 0.5);
       eqCtx.textBaseline = 'alphabetic';
+
+      if (isSelected) {
+        const dynTxt = (!isCutOrNotch && Math.abs(band.dynRange) >= 0.2)
+          ? ` | Dyn ${band.dynRange > 0 ? '+' : ''}${band.dynRange.toFixed(1)}dB`
+          : '';
+        const gainTxt = isCutOrNotch ? '' : ` • ${band.gain >= 0 ? '+' : ''}${band.gain.toFixed(1)} dB`;
+        const label = `${formatFreq(band.freq)}${gainTxt} • Q ${band.q.toFixed(2)}${dynTxt}`;
+
+        eqCtx.font = 'bold 11px system-ui, sans-serif';
+        const padX = 9;
+        const boxW = eqCtx.measureText(label).width + padX * 2;
+        const boxH = 22;
+        const bx = Math.max(6, Math.min(w - boxW - 6, nx - boxW / 2));
+        const by = ny > 48 ? ny - 38 : ny + 22;
+
+        eqCtx.fillStyle = 'rgba(18, 22, 29, 0.94)';
+        eqCtx.strokeStyle = band.color;
+        eqCtx.lineWidth = 1.2;
+        eqCtx.beginPath();
+        eqCtx.roundRect(bx, by, boxW, boxH, 6);
+        eqCtx.fill();
+        eqCtx.stroke();
+
+        eqCtx.fillStyle = '#eef1f5';
+        eqCtx.textAlign = 'center';
+        eqCtx.fillText(label, bx + boxW / 2, by + 15);
+      }
     });
   }
 
-  // Interaction tactile/souris directe sur le graphe EQ
+  function createNewBandAt(x, y) {
+    const color = BAND_COLORS[(nextBandId - 1) % BAND_COLORS.length];
+    const newBand = {
+      id: nextBandId++,
+      enabled: true,
+      type: 'peaking',
+      freq: normToFreq(x / eqCanvas.width),
+      gain: Math.round(normToGain(y / eqCanvas.height) * 2) / 2,
+      q: 1.5,
+      dynRange: 0,
+      dynThresh: -20,
+      color
+    };
+    bands.push(newBand);
+    selectedBandId = newBand.id;
+    eqDragMode = 'NODE';
+    eqDraggingBandId = newBand.id;
+    if (soloBandId !== null) soloBandId = selectedBandId;
+    syncProQBar();
+    drawEqGraph();
+  }
+
   function getEqCanvasCoords(clientX, clientY) {
     const rect = eqCanvas.getBoundingClientRect();
     const x = ((clientX - rect.left) / Math.max(1, rect.width)) * eqCanvas.width;
@@ -1114,6 +1117,7 @@
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       pinchStartDist = Math.hypot(dx, dy);
       pinchStartQ = b.q;
+      eqDragMode = null;
       eqDraggingBandId = null;
       e.preventDefault();
     }
@@ -1126,10 +1130,8 @@
       const dx = e.touches[0].clientX - e.touches[1].clientX;
       const dy = e.touches[0].clientY - e.touches[1].clientY;
       const dist = Math.max(10, Math.hypot(dx, dy));
-      // Écarter les doigts élargit la cloche (Q plus petit), pincer resserre (Q plus grand)
       const factor = pinchStartDist / dist;
       b.q = Math.max(0.2, Math.min(12, pinchStartQ * factor));
-      syncInspectorUI();
       drawEqGraph();
       e.preventDefault();
     }
@@ -1144,12 +1146,58 @@
     if (pinchStartDist) return;
     eqCanvas.setPointerCapture(e.pointerId);
     const { x, y } = getEqCanvasCoords(e.clientX, e.clientY);
+    const w = eqCanvas.width;
+    const h = eqCanvas.height;
+
+    const now = performance.now();
+    const isDoubleTap = (now - lastTapTime < 340) && lastTapPos && Math.hypot(x - lastTapPos.x, y - lastTapPos.y) < 38;
+    lastTapTime = now;
+    lastTapPos = { x, y };
+
+    if (isDoubleTap) {
+      createNewBandAt(x, y);
+      return;
+    }
+
+    const sel = getSelectedBand();
+    if (sel) {
+      const nx = freqToNorm(sel.freq) * w;
+      const isCutOrNotch = (sel.type === 'highpass' || sel.type === 'lowpass' || sel.type === 'notch');
+      const displayGain = isCutOrNotch ? 0 : sel.gain;
+      const ny = gainToNorm(displayGain) * h;
+
+      const qOff = getQHandleOffsetPx(sel.q, w);
+      const leftHx = Math.max(12, nx - qOff);
+      const rightHx = Math.min(w - 12, nx + qOff);
+
+      if (Math.hypot(x - leftHx, y - ny) <= 24) {
+        eqDragMode = 'Q_LEFT';
+        eqDraggingBandId = sel.id;
+        return;
+      }
+      if (Math.hypot(x - rightHx, y - ny) <= 24) {
+        eqDragMode = 'Q_RIGHT';
+        eqDraggingBandId = sel.id;
+        return;
+      }
+
+      if (!isCutOrNotch) {
+        const dynGainTarget = Math.max(-MAX_DB, Math.min(MAX_DB, displayGain + sel.dynRange));
+        let dynY = gainToNorm(dynGainTarget) * h;
+        if (Math.abs(dynY - ny) < 22) dynY = Math.min(h - 14, ny + 26);
+        if (Math.hypot(x - nx, y - dynY) <= 22) {
+          eqDragMode = 'DYN';
+          eqDraggingBandId = sel.id;
+          return;
+        }
+      }
+    }
 
     let closest = null;
     let bestDist = 34;
     bands.forEach(b => {
-      const bx = freqToNorm(b.freq) * eqCanvas.width;
-      const by = gainToNorm((b.type === 'highpass' || b.type === 'lowpass' || b.type === 'notch') ? 0 : b.gain) * eqCanvas.height;
+      const bx = freqToNorm(b.freq) * w;
+      const by = gainToNorm((b.type === 'highpass' || b.type === 'lowpass' || b.type === 'notch') ? 0 : b.gain) * h;
       const d = Math.hypot(x - bx, y - by);
       if (d < bestDist) {
         bestDist = d;
@@ -1159,39 +1207,57 @@
 
     if (closest) {
       selectedBandId = closest.id;
+      eqDragMode = 'NODE';
       eqDraggingBandId = closest.id;
-    } else {
-      const b = getSelectedBand();
-      if (b) {
-        eqDraggingBandId = b.id;
-        b.freq = normToFreq(x / eqCanvas.width);
-        if (b.type !== 'highpass' && b.type !== 'lowpass' && b.type !== 'notch') {
-          b.gain = Math.round(normToGain(y / eqCanvas.height) * 2) / 2;
-        }
+    } else if (sel) {
+      // Un simple appui hors d'un point sélectionne/déplace le point actif sans en créer un par accident
+      eqDragMode = 'NODE';
+      eqDraggingBandId = sel.id;
+      sel.freq = normToFreq(x / w);
+      if (sel.type !== 'highpass' && sel.type !== 'lowpass' && sel.type !== 'notch') {
+        sel.gain = Math.round(normToGain(y / h) * 2) / 2;
       }
     }
+
     if (soloBandId !== null) soloBandId = selectedBandId;
-    renderBandPills();
-    syncInspectorUI();
+    syncProQBar();
     drawEqGraph();
   });
 
   eqCanvas.addEventListener('pointermove', e => {
-    if (!eqDraggingBandId || pinchStartDist) return;
+    if (!eqDragMode || !eqDraggingBandId || pinchStartDist) return;
     const b = bands.find(x => x.id === eqDraggingBandId);
     if (!b) return;
     const { x, y } = getEqCanvasCoords(e.clientX, e.clientY);
-    b.freq = normToFreq(x / eqCanvas.width);
-    if (b.type !== 'highpass' && b.type !== 'lowpass' && b.type !== 'notch') {
-      b.gain = Math.round(normToGain(y / eqCanvas.height) * 2) / 2;
+    const w = eqCanvas.width;
+    const h = eqCanvas.height;
+
+    if (eqDragMode === 'NODE') {
+      b.freq = normToFreq(x / w);
+      if (b.type !== 'highpass' && b.type !== 'lowpass' && b.type !== 'notch') {
+        b.gain = Math.round(normToGain(y / h) * 2) / 2;
+      }
+    } else if (eqDragMode === 'Q_LEFT' || eqDragMode === 'Q_RIGHT') {
+      const nx = freqToNorm(b.freq) * w;
+      const distPx = Math.abs(x - nx);
+      b.q = offsetPxToQ(distPx, w);
+    } else if (eqDragMode === 'DYN') {
+      const targetGain = normToGain(y / h);
+      const diff = Math.round((targetGain - b.gain) * 2) / 2;
+      b.dynRange = Math.max(-18, Math.min(12, diff));
     }
-    renderBandPills();
-    syncInspectorUI();
+
     drawEqGraph();
   });
 
-  eqCanvas.addEventListener('pointerup', () => { eqDraggingBandId = null; });
-  eqCanvas.addEventListener('pointercancel', () => { eqDraggingBandId = null; });
+  eqCanvas.addEventListener('pointerup', () => {
+    eqDragMode = null;
+    eqDraggingBandId = null;
+  });
+  eqCanvas.addEventListener('pointercancel', () => {
+    eqDragMode = null;
+    eqDraggingBandId = null;
+  });
 
   eqCanvas.addEventListener('wheel', e => {
     e.preventDefault();
@@ -1199,7 +1265,6 @@
     if (!b) return;
     const factor = e.deltaY > 0 ? 1.12 : 0.89;
     b.q = Math.max(0.2, Math.min(12, b.q * factor));
-    syncInspectorUI();
     drawEqGraph();
   }, { passive: false });
 
@@ -1432,6 +1497,7 @@
     }
     playAnalyser = null;
     playSpectrum = null;
+    playGrFrames = null;
     btnPlay.textContent = '▶ Écouter sélection';
     drawWaveform();
     drawEqGraph();
@@ -1502,7 +1568,7 @@
     const h = waveCanvas.height;
     const mid = h / 2;
     ctx2d.clearRect(0, 0, w, h);
-    ctx2d.fillStyle = '#0a0c10';
+    ctx2d.fillStyle = '#080a0e';
     ctx2d.fillRect(0, 0, w, h);
 
     const bars = recPeaks.slice(-260);
@@ -1529,7 +1595,7 @@
     const h = waveCanvas.height;
     const mid = h / 2;
     ctx2d.clearRect(0, 0, w, h);
-    ctx2d.fillStyle = '#0a0c10';
+    ctx2d.fillStyle = '#080a0e';
     ctx2d.fillRect(0, 0, w, h);
 
     if (!activeTake || !activeTake.peaks.length) return;
@@ -1623,8 +1689,11 @@
       stopPlayback();
       return;
     }
-    statusText.textContent = 'Calcul EQ Pro-Q & limiteur sortie...';
+    statusText.textContent = 'Calcul EQ Pro-Q 3 & limiteur sortie...';
     const processed = processOutputBuffer(activeTake.left, activeTake.right);
+    playGrFrames = processed.grFrames;
+    playPeakGrDb = processed.peakGrDb;
+    updateLimiterReadout(0, playPeakGrDb);
 
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     const pbCtx = new AudioContextClass({ sampleRate: SAMPLE_RATE });
@@ -1672,6 +1741,13 @@
       const elapsed = pbCtx.currentTime - playStartTime;
       const curSec = Math.min(playEndSec, playStartOffsetSec + elapsed);
       playheadRatio = curSec / Math.max(0.001, dur);
+
+      if (playGrFrames && playGrFrames.length > 0) {
+        const samplePos = Math.floor(curSec * SAMPLE_RATE);
+        const fIdx = Math.min(playGrFrames.length - 1, Math.max(0, Math.floor(samplePos / 1024)));
+        updateLimiterReadout(playGrFrames[fIdx], playPeakGrDb);
+      }
+
       drawWaveform();
       drawEqGraph();
       if (curSec < playEndSec) rafId = requestAnimationFrame(tick);
@@ -1691,6 +1767,7 @@
 
     const processed = processOutputBuffer(activeTake.left, activeTake.right, sIdx, eIdx);
     soloBandId = prevSolo;
+    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     const cutTake = {
       name: `${activeTake.name}_cut`,
@@ -1701,7 +1778,7 @@
     takesHistory.unshift(cutTake);
     renderTakesList();
     setActiveTake(cutTake);
-    statusText.textContent = 'Sélection coupée (EQ + limiteur)';
+    statusText.textContent = `Sélection coupée (GR max ${processed.peakGrDb.toFixed(1)} dB)`;
   });
 
   function encodeWavBlob(left, right) {
@@ -1771,6 +1848,7 @@
     soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
     soloBandId = prevSolo;
+    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     const blob = encodeWavBlob(processed.left, processed.right);
     shareOrDownload(blob, `${take.name}.wav`);
@@ -1782,6 +1860,7 @@
     soloBandId = null;
     const processed = processOutputBuffer(take.left, take.right);
     soloBandId = prevSolo;
+    updateLimiterReadout(processed.peakGrDb, processed.peakGrDb);
 
     if (!window.lamejs) {
       await new Promise(resolve => {
@@ -1826,8 +1905,7 @@
   btnExportWav.addEventListener('click', () => { if (activeTake) exportWav(activeTake); });
   btnExportMp3.addEventListener('click', () => { if (activeTake) exportMp3(activeTake); });
 
-  renderBandPills();
-  syncInspectorUI();
+  syncProQBar();
   drawEqGraph();
   drawWaveform();
 })();
